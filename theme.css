@@ -127,11 +127,6 @@ html.dark tr.ours {
   background: #0b0c0c;
 }
 
-html.dark .pill.L {
-  background: #ffffff;
-  color: #0b0c0c;
-}
-
 /* Floating toggle, used on pages without a header button */
 .theme-toggle-fixed {
   position: fixed;
