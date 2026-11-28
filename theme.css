@@ -26,6 +26,11 @@ html.dark .name {
   color: #7fb2ff;
 }
 
+html.dark .title-wrap .title,
+html.dark header .title {
+  color: #7fb2ff;
+}
+
 html.dark a {
   color: #7fb2ff;
 }

@@ -12,7 +12,22 @@
     return root.classList.contains("dark") ? "Light" : "Dark";
   }
 
+  function syncBody() {
+    if (document.body) {
+      document.body.classList.toggle("dark", root.classList.contains("dark"));
+    }
+  }
+
+  function setTheme(dark) {
+    root.classList.toggle("dark", dark);
+    syncBody();
+    var button = document.getElementById("themeToggle");
+    if (button) button.textContent = label();
+    localStorage.setItem(KEY, dark ? "dark" : "light");
+  }
+
   function build() {
+    syncBody();
     if (document.getElementById("themeToggle")) return;
 
     var button = document.createElement("button");
@@ -23,11 +38,7 @@
     button.setAttribute("aria-label", "Switch between light and dark mode");
 
     button.addEventListener("click", function () {
-      var dark = !root.classList.contains("dark");
-      if (dark) root.classList.add("dark");
-      else root.classList.remove("dark");
-      button.textContent = label();
-      localStorage.setItem(KEY, dark ? "dark" : "light");
+      setTheme(!root.classList.contains("dark"));
     });
 
     document.body.appendChild(button);
