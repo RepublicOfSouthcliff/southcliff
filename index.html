@@ -5,6 +5,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#0C4491">
+  <meta name="description" content="The official website of the Republic of Southcliff: constitution, government, citizenship, announcements, national anthem, Albion fixtures and live train departures.">
+  <link rel="canonical" href="https://republicofsouthcliff.org/">
+  <meta property="og:site_name" content="Republic of Southcliff">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="Republic of Southcliff">
+  <meta property="og:description" content="The official website of the Republic of Southcliff: constitution, government, citizenship, announcements, national anthem, Albion fixtures and live train departures.">
+  <meta property="og:url" content="https://republicofsouthcliff.org/">
+  <meta property="og:image" content="https://republicofsouthcliff.org/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The coat of arms of the Republic of Southcliff on the national blue.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Republic of Southcliff">
+  <meta name="twitter:description" content="The official website of the Republic of Southcliff: constitution, government, citizenship, announcements, national anthem, Albion fixtures and live train departures.">
+  <meta name="twitter:image" content="https://republicofsouthcliff.org/share.png">
+
 
   
   <title>Republic of Southcliff</title>
@@ -33,162 +55,12 @@
 
     }
 
-    header {
-
-      display: grid;
-
-      grid-template-columns: 120px 1fr 120px;
-
-      align-items: center;
-
-      padding: 16px 22px;
-
-      border-bottom: 4px solid #0C4491;
-
-      column-gap: 10px;
-
-    }
-
-    body.dark header {
-
-      border-bottom: 4px solid #1e5bd7;
-
-    }
-
-    .logo img,
-
-    .flag img {
-
-      height: 100px;
-
-      width: auto;
-
-    }
-
-    .logo {
-
-      display: flex;
-
-      justify-content: flex-start;
-
-    }
-
-    .flag {
-
-      display: flex;
-
-      justify-content: flex-end;
-
-    }
-
-    .title-wrap {
-
-      text-align: center;
-
-      min-width: 0;
-
-    }
-
+    /* site.css sets the header title size; the home page keeps its capitals on one line. */
     .title {
-
-      font-size: clamp(28px, 4vw, 48px);
-
-      font-weight: 900;
-
-      color: #0C4491;
-
-      letter-spacing: 2px;
-
       text-transform: uppercase;
-
-      /* prevents overflow into flag */
-
       white-space: nowrap;
-
       overflow: hidden;
-
       text-overflow: ellipsis;
-
-    }
-
-    body.dark .title {
-
-      color: #7fb2ff;
-
-    }
-
-    .theme-toggle {
-
-      margin-top: 8px;
-
-      display: inline-block;
-
-    }
-
-    .theme-toggle button {
-
-      padding: 8px 14px;
-
-      border: none;
-
-      cursor: pointer;
-
-      border-radius: 6px;
-
-      font-weight: bold;
-
-      background: #0C4491;
-
-      color: white;
-
-    }
-
-    body.dark .theme-toggle button {
-
-      background: #1e5bd7;
-
-    }
-
-    nav {
-
-      padding: 12px 22px;
-
-      border-bottom: 1px solid #e0e0e0;
-
-      display: flex;
-
-      gap: 16px;
-
-      flex-wrap: wrap;
-
-    }
-
-    body.dark nav {
-
-      border-bottom: 1px solid #333;
-
-    }
-
-    nav a {
-
-      color: #0C4491;
-
-      text-decoration: none;
-
-      font-weight: 600;
-
-    }
-
-    body.dark nav a {
-
-      color: #7fb2ff;
-
-    }
-
-    nav a:hover {
-
-      color: #EBAF24;
-
     }
 
     main {

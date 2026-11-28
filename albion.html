@@ -3,6 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#0C4491">
+  <meta name="description" content="Brighton &amp; Hove Albion fixtures, results and live scores, plus the Europa Conference League table and knockout path.">
+  <link rel="canonical" href="https://republicofsouthcliff.org/albion.html">
+  <meta property="og:site_name" content="Republic of Southcliff">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="Brighton &amp; Hove Albion - Republic of Southcliff">
+  <meta property="og:description" content="Brighton &amp; Hove Albion fixtures, results and live scores, plus the Europa Conference League table and knockout path.">
+  <meta property="og:url" content="https://republicofsouthcliff.org/albion.html">
+  <meta property="og:image" content="https://republicofsouthcliff.org/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The coat of arms of the Republic of Southcliff on the national blue.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Brighton &amp; Hove Albion - Republic of Southcliff">
+  <meta name="twitter:description" content="Brighton &amp; Hove Albion fixtures, results and live scores, plus the Europa Conference League table and knockout path.">
+  <meta name="twitter:image" content="https://republicofsouthcliff.org/share.png">
+
   <title>Brighton &amp; Hove Albion - Republic of Southcliff</title>
   <style>
     body {
@@ -16,33 +38,9 @@
     body.dark { background: #0b0c0c; color: #ffffff; }
     a { color: #0C4491; }
     body.dark a { color: #7fb2ff; }
-    header {
-      display: grid;
-      grid-template-columns: 72px 1fr 72px;
-      align-items: center;
-      gap: 10px;
-      padding: 16px 22px;
-      border-bottom: 4px solid #0C4491;
-    }
-    body.dark header { border-bottom-color: #1e5bd7; }
-    @media (min-width: 700px) {
-      header { grid-template-columns: 120px 1fr 120px; }
-    }
-    .logo img, .flag img { height: 72px; width: auto; display: block; }
-    @media (min-width: 700px) {
-      .logo img, .flag img { height: 100px; }
-    }
-    .flag { display: flex; justify-content: flex-end; }
-    .title-wrap { text-align: center; min-width: 0; }
-    .title {
-      font-size: clamp(18px, 3vw, 34px);
-      font-weight: 900;
-      color: #0C4491;
-      letter-spacing: 0.5px;
-    }
-    body.dark .title { color: #7fb2ff; }
-    .theme-toggle { margin-top: 8px; }
-    .theme-toggle button, #refresh, .filters button {
+
+
+    #refresh, .filters button {
       min-height: 44px;
       padding: 8px 14px;
       border: none;
@@ -53,26 +51,8 @@
       background: #0C4491;
       color: #ffffff;
     }
-    body.dark .theme-toggle button, body.dark #refresh { background: #1e5bd7; }
-    #refresh:hover, .theme-toggle button:hover { background: #EBAF24; color: #0b0c0c; }
-    nav {
-      padding: 12px 22px;
-      border-bottom: 1px solid #e0e0e0;
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    body.dark nav { border-bottom-color: #333; }
-    nav a {
-      color: #0C4491;
-      text-decoration: none;
-      font-weight: 600;
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-    }
-    body.dark nav a { color: #7fb2ff; }
-    nav a:hover, nav a[aria-current="page"] { color: #EBAF24; }
+    body.dark #refresh { background: #1e5bd7; }
+    #refresh:hover { background: #EBAF24; color: #0b0c0c; }
     :focus-visible { outline: 3px solid #EBAF24; outline-offset: 2px; }
     main { max-width: 900px; margin: 32px auto; padding: 0 20px; }
     h1, h2 { color: #0C4491; }
