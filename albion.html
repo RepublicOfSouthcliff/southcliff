@@ -180,6 +180,26 @@
       animation: pulse 1.6s ease-in-out infinite;
     }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    .more { margin-top: 14px; border-top: 1px solid #e0e0e0; padding-top: 6px; }
+    body.dark .more { border-top-color: #333; }
+    .more summary {
+      cursor: pointer;
+      font-weight: bold;
+      color: #0C4491;
+      padding: 8px 0;
+      user-select: none;
+    }
+    body.dark .more summary { color: #7fb2ff; }
+    .more summary:hover { color: #EBAF24; }
+    .stats-table { width: 100%; border-collapse: collapse; font-size: 14px; background: transparent; }
+    .stats-table caption { text-align: left; padding: 4px 0 8px; }
+    .stats-table th, .stats-table td { padding: 6px 8px; border-bottom: 1px solid #e0e0e0; }
+    body.dark .stats-table th, body.dark .stats-table td { border-bottom-color: #333; }
+    .stats-table tr:last-child th, .stats-table tr:last-child td { border-bottom: 0; }
+    .stats-table th[scope="row"] { text-align: center; font-weight: normal; color: #666; }
+    body.dark .stats-table th[scope="row"] { color: #aaa; }
+    .stats-table td.num { width: 30%; font-weight: bold; text-align: left; }
+    .stats-table td.num:last-child { text-align: right; }
     @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
     .table-wrap { margin-top: 12px; overflow-x: auto; border-left: 4px solid #EBAF24; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; background: #f3f2f1; }
@@ -297,6 +317,8 @@
     filter: "all",
     open: null,
     extras: {},
+    stats: {},
+    statsOpen: {},
     loadedAt: 0,
     loading: false
   };
@@ -735,7 +757,7 @@
       '<div class="clock">' + esc(scoreLine(match)) + "<small>" + esc(match.statusLabel) + "</small></div>" +
       side(match.away, true) + "</div>" +
       (place ? '<p class="muted">' + esc(place) + "</p>" : "") +
-      timelineHtml(events) + "</section>";
+      timelineHtml(events) + moreInfoHtml(match) + "</section>";
   }
 
   function timelineHtml(events) {
@@ -877,14 +899,116 @@
     return out;
   }
 
+  var STAT_LABELS = {
+    possessionPct: "Possession",
+    totalShots: "Shots",
+    shotsOnTarget: "Shots on target",
+    shotPct: "Shot accuracy",
+    wonCorners: "Corners won",
+    foulsCommitted: "Fouls committed",
+    offsides: "Offsides",
+    yellowCards: "Yellow cards",
+    redCards: "Red cards",
+    saves: "Saves",
+    penaltyKickGoals: "Penalties scored",
+    penaltyKickShots: "Penalties taken",
+    totalPasses: "Passes",
+    accuratePasses: "Accurate passes",
+    passPct: "Pass accuracy",
+    totalCrosses: "Crosses",
+    accurateCrosses: "Accurate crosses",
+    crossPct: "Cross accuracy",
+    totalLongBalls: "Long balls",
+    accurateLongBalls: "Accurate long balls",
+    longballPct: "Long ball accuracy",
+    blockedShots: "Blocked shots",
+    totalTackles: "Tackles",
+    effectiveTackles: "Effective tackles",
+    tacklePct: "Tackle success",
+    interceptions: "Interceptions",
+    totalClearance: "Clearances",
+    effectiveClearance: "Effective clearances"
+  };
+
+  var PERCENT_STATS = ["possessionPct", "shotPct", "passPct", "crossPct", "longballPct", "tacklePct"];
+
+  function statValue(values, name) {
+    var value = values[name];
+    if (value == null || value === "") return "\u2013";
+    value = String(value);
+    var number = parseFloat(value);
+    if (PERCENT_STATS.indexOf(name) !== -1) {
+      if (value.indexOf("%") !== -1) return value;
+      if (isNaN(number)) return value;
+      // ESPN sends some percentages as fractions (0.3 means 30%).
+      if (number <= 1) number = number * 100;
+      return (Math.round(number * 10) / 10) + "%";
+    }
+    return value;
+  }
+
+  function readStats(summary, match) {
+    var teams = summary && summary.boxscore && summary.boxscore.teams;
+    if (!teams || teams.length < 2) return [];
+
+    var findTeam = function (id) {
+      for (var i = 0; i < teams.length; i++) {
+        if (String((teams[i].team || {}).id) === String(id)) return teams[i];
+      }
+      return null;
+    };
+
+    var toMap = function (team) {
+      var map = {};
+      ((team && team.statistics) || []).forEach(function (item) {
+        map[item.name] = item.displayValue != null ? item.displayValue : item.value;
+      });
+      return map;
+    };
+
+    var home = toMap(findTeam(match.home.id) || teams[0]);
+    var away = toMap(findTeam(match.away.id) || teams[1]);
+    var names = Object.keys(home);
+    if (!names.length) names = Object.keys(away);
+
+    return names.map(function (name) {
+      return {
+        label: STAT_LABELS[name] || name.replace(/([A-Z])/g, " $1").replace(/^./, function (c) { return c.toUpperCase(); }),
+        home: statValue(home, name),
+        away: statValue(away, name)
+      };
+    });
+  }
+
+  function statsTableHtml(stats, match) {
+    var rows = stats.map(function (row) {
+      return '<tr><td class="num">' + esc(row.home) + '</td><th scope="row">' + esc(row.label) +
+        '</th><td class="num">' + esc(row.away) + "</td></tr>";
+    }).join("");
+    return '<table class="stats-table"><caption class="muted">' + esc(match.home.name) + " \u00b7 " +
+      esc(match.away.name) + "</caption><tbody>" + rows + "</tbody></table>";
+  }
+
+  function moreInfoHtml(match) {
+    var stats = state.stats[match.id];
+    var body;
+    if (stats === undefined) body = '<p class="muted">Loading match stats&hellip;</p>';
+    else if (!stats.length) body = '<p class="muted">Stats appear once the match is under way.</p>';
+    else body = statsTableHtml(stats, match);
+    return '<details class="more"' + (state.statsOpen[match.id] ? " open" : "") +
+      "><summary>More info</summary>" + body + "</details>";
+  }
+
   function loadTimeline() {
     var live = currentLive();
     if (!live) return Promise.resolve();
     return getJson(API + "/" + live.slug + "/summary?event=" + live.id).then(function (summary) {
       state.extras[live.id] = readTimeline(summary);
+      state.stats[live.id] = readStats(summary, live);
       render();
     }, function () {
       state.extras[live.id] = [];
+      state.stats[live.id] = [];
       render();
     });
   }
@@ -903,6 +1027,13 @@
   }
 
   /* ---------- events ---------- */
+
+  document.getElementById("hero").addEventListener("toggle", function (event) {
+    var box = event.target;
+    if (!box || box.tagName !== "DETAILS" || !box.classList.contains("more")) return;
+    var live = currentLive();
+    if (live) state.statsOpen[live.id] = box.open;
+  }, true);
 
   document.getElementById("filters").addEventListener("click", function (event) {
     var button = event.target.closest("button[data-filter]");
