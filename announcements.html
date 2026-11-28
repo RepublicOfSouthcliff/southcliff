@@ -1,215 +1,194 @@
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en-GB">
 <head>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Official Announcements - Republic of Southcliff</title>
-
   <style>
-
     body {
-
       margin: 0;
-
       font-family: Arial, sans-serif;
-
       background: #ffffff;
-
       color: #0b0c0c;
-
       line-height: 1.6;
-
     }
-
     header {
-
       display: flex;
-
       align-items: center;
-
       justify-content: space-between;
-
       padding: 16px 22px;
-
       border-bottom: 4px solid #0C4491;
-
     }
-
     .logo img {
-
       height: 80px;
-
     }
-
     .title {
-
       font-size: 28px;
-
       font-weight: bold;
-
       color: #0C4491;
-
       flex: 1;
-
       text-align: center;
-
     }
-
     .flag img {
-
       height: 100px;
-
       border: 2px solid #EBAF24;
-
       padding: 2px;
-
       border-radius: 4px;
-
     }
-
     main {
-
       max-width: 800px;
-
       margin: 40px auto;
-
       padding: 0 20px;
-
     }
-
+    .head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     h1 {
-
       color: #0C4491;
-
+      margin: 0;
     }
-
-    .notice {
-
-      border-left: 4px solid #0C4491;
-
-      background: #f3f2f1;
-
-      padding: 15px;
-
-      margin-bottom: 20px;
-
-    }
-
-    .date {
-
-      font-size: 12px;
-
-      color: #666;
-
-      margin-bottom: 5px;
-
-    }
-
-    .title2 {
-
+    #refresh {
+      min-height: 44px;
+      padding: 10px 18px;
+      background: #0C4491;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font: inherit;
       font-weight: bold;
-
-      color: #0C4491;
-
-      margin-bottom: 5px;
-
+      cursor: pointer;
     }
-
+    #refresh:hover {
+      background: #EBAF24;
+      color: #0b0c0c;
+    }
+    #refresh:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    :focus-visible {
+      outline: 3px solid #EBAF24;
+      outline-offset: 2px;
+    }
+    .status {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #555;
+      min-height: 1.2em;
+    }
+    .notice {
+      border-left: 4px solid #0C4491;
+      background: #f3f2f1;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+    .date {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    .title2 {
+      font-weight: bold;
+      color: #0C4491;
+      margin-bottom: 5px;
+    }
   </style>
-
 </head>
-
 <body>
 
 <header>
-
   <div class="logo">
-
     <a href="index.html">
-
-      <img src="coat-of-arms.png">
-
+      <img src="coat-of-arms.png" alt="Coat of Arms">
     </a>
-
   </div>
-
   <div class="title">Republic of Southcliff</div>
-
   <div class="flag">
-
-    <img src="flag.png">
-
+    <img src="flag.png" alt="Flag of Southcliff">
   </div>
-
 </header>
 
 <main>
 
-<h1>Official Announcements</h1>
+<div class="head-row">
+  <h1>Official Announcements</h1>
+  <button type="button" id="refresh">Refresh</button>
+</div>
+
+<p class="status" id="status" role="status" aria-live="polite"></p>
 
 <div id="announcements"></div>
 
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
 <script>
-
   const firebaseConfig = {
-
     databaseURL: "https://southcliff-3352b-default-rtdb.europe-west1.firebasedatabase.app/"
-
   };
 
   firebase.initializeApp(firebaseConfig);
-
   const db = firebase.database();
 
   const container = document.getElementById("announcements");
+  const status = document.getElementById("status");
+  const refresh = document.getElementById("refresh");
 
-  db.ref("announcements").on("value", (snapshot) => {
+  function timeNow() {
+    return new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).format(new Date());
+  }
 
+  function showAnnouncements(snapshot) {
     container.innerHTML = "";
-
     const data = snapshot.val();
 
     if (!data) {
-
       container.innerHTML = "<p>No announcements yet.</p>";
-
       return;
-
     }
 
-    const entries = Object.values(data).reverse();
-
-    entries.forEach(item => {
-
+    Object.values(data).reverse().forEach(item => {
       const div = document.createElement("div");
-
       div.className = "notice";
-
       div.innerHTML = `
-
         <div class="date">${item.date}</div>
-
         <div class="title2">${item.title}</div>
-
         <div>${item.body}</div>
-
       `;
-
       container.appendChild(div);
-
     });
+  }
 
+  function loadAnnouncements() {
+    refresh.disabled = true;
+    status.textContent = "Refreshing…";
+
+    db.ref("announcements").once("value").then(snapshot => {
+      showAnnouncements(snapshot);
+      status.textContent = "Updated at " + timeNow() + ".";
+    }).catch(error => {
+      status.textContent = "Could not load announcements: " + error.message;
+    }).then(() => {
+      refresh.disabled = false;
+    });
+  }
+
+  refresh.addEventListener("click", loadAnnouncements);
+
+  db.ref("announcements").on("value", snapshot => {
+    showAnnouncements(snapshot);
+    status.textContent = "Updated at " + timeNow() + ".";
+  }, error => {
+    status.textContent = "Could not load announcements: " + error.message;
   });
-
 </script>
 
 </body>
-
 </html>
