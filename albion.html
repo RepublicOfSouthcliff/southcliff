@@ -1,1 +1,953 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brighton &amp; Hove Albion - Republic of Southcliff</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #0b0c0c;
+      line-height: 1.5;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark { background: #0b0c0c; color: #ffffff; }
+    a { color: #0C4491; }
+    body.dark a { color: #7fb2ff; }
+    header {
+      display: grid;
+      grid-template-columns: 72px 1fr 72px;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 22px;
+      border-bottom: 4px solid #0C4491;
+    }
+    body.dark header { border-bottom-color: #1e5bd7; }
+    @media (min-width: 700px) {
+      header { grid-template-columns: 120px 1fr 120px; }
+    }
+    .logo img, .flag img { height: 72px; width: auto; display: block; }
+    @media (min-width: 700px) {
+      .logo img, .flag img { height: 100px; }
+    }
+    .flag { display: flex; justify-content: flex-end; }
+    .title-wrap { text-align: center; min-width: 0; }
+    .title {
+      font-size: clamp(18px, 3vw, 34px);
+      font-weight: 900;
+      color: #0C4491;
+      letter-spacing: 0.5px;
+    }
+    body.dark .title { color: #7fb2ff; }
+    .theme-toggle { margin-top: 8px; }
+    .theme-toggle button, #refresh, .filters button {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      background: #0C4491;
+      color: #ffffff;
+    }
+    body.dark .theme-toggle button, body.dark #refresh { background: #1e5bd7; }
+    #refresh:hover, .theme-toggle button:hover { background: #EBAF24; color: #0b0c0c; }
+    nav {
+      padding: 12px 22px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    body.dark nav { border-bottom-color: #333; }
+    nav a {
+      color: #0C4491;
+      text-decoration: none;
+      font-weight: 600;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    body.dark nav a { color: #7fb2ff; }
+    nav a:hover, nav a[aria-current="page"] { color: #EBAF24; }
+    :focus-visible { outline: 3px solid #EBAF24; outline-offset: 2px; }
+    main { max-width: 900px; margin: 32px auto; padding: 0 20px; }
+    h1, h2 { color: #0C4491; }
+    body.dark h1, body.dark h2 { color: #7fb2ff; }
+    h2 { margin-top: 32px; }
+    .kicker {
+      margin: 0;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #666;
+    }
+    body.dark .kicker, .muted { color: #aaa; }
+    .muted { color: #666; font-size: 14px; }
+    .head-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .head-row h1 { margin: 4px 0 0; }
+    .panel { background: #f3f2f1; padding: 16px; border-left: 4px solid #EBAF24; margin-top: 16px; }
+    body.dark .panel { background: #1a1a1a; }
+    .panel.live { border-left-color: #0C4491; }
+    .panel p { margin: 6px 0; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+    @media (min-width: 700px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+    .stat { background: #f3f2f1; border-left: 4px solid #EBAF24; padding: 10px 12px; }
+    body.dark .stat { background: #1a1a1a; }
+    .stat span { display: block; font-size: 12px; font-weight: bold; text-transform: uppercase; color: #666; }
+    body.dark .stat span { color: #aaa; }
+    .stat strong { font-size: 20px; color: #0C4491; }
+    body.dark .stat strong { color: #7fb2ff; }
+    .form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    .pill {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 13px; flex: none;
+    }
+    .pill.W { background: #0C4491; color: #ffffff; }
+    .pill.D { background: #EBAF24; color: #0b0c0c; }
+    .pill.L { background: #0b0c0c; color: #ffffff; }
+    body.dark .pill.L { background: #ffffff; color: #0b0c0c; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .filters button { background: #f3f2f1; color: #0C4491; }
+    body.dark .filters button { background: #1a1a1a; color: #7fb2ff; }
+    .filters button[aria-pressed="true"] { background: #0C4491; color: #ffffff; }
+    .filters button:hover { background: #EBAF24; color: #0b0c0c; }
+    .list { margin-top: 12px; border-left: 4px solid #EBAF24; }
+    .match {
+      display: block;
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid #e0e0e0;
+      background: #f3f2f1;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    body.dark .match { background: #1a1a1a; border-bottom-color: #333; }
+    .match:last-child { border-bottom: 0; }
+    .match:hover { background: #eef2ff; }
+    body.dark .match:hover { background: #222; }
+    .match[aria-expanded="true"] { background: #eef2ff; }
+    body.dark .match[aria-expanded="true"] { background: #222; }
+    .when { font-weight: bold; }
+    .comp { font-size: 12px; font-weight: bold; letter-spacing: 0.06em; text-transform: uppercase; color: #666; }
+    body.dark .comp { color: #aaa; }
+    .row { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .sides { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+    .sides img { width: 26px; height: 26px; object-fit: contain; }
+    .score { font-weight: 900; color: #0C4491; }
+    body.dark .score { color: #7fb2ff; }
+    .detail { padding: 4px 14px 14px; font-size: 14px; background: #f3f2f1; border-bottom: 1px solid #e0e0e0; }
+    body.dark .detail { background: #1a1a1a; border-bottom-color: #333; }
+    .event { display: flex; gap: 12px; margin-top: 6px; align-items: baseline; }
+    .minute { width: 56px; flex: none; font-weight: bold; color: #0C4491; }
+    body.dark .minute { color: #7fb2ff; }
+    .hero-teams { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+    .team { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; font-weight: bold; }
+    .team.right { flex-direction: row-reverse; text-align: right; }
+    .team img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+    .clock { text-align: center; font-weight: 900; font-size: 26px; color: #0C4491; line-height: 1.2; }
+    body.dark .clock { color: #7fb2ff; }
+    .clock small { display: block; font-size: 13px; font-weight: bold; letter-spacing: 0.06em; text-transform: uppercase; color: #666; }
+    body.dark .clock small { color: #aaa; }
+    .live-flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 13px;
+      color: #0C4491;
+    }
+    body.dark .live-flag { color: #7fb2ff; }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #d40000;
+      display: inline-block;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+    .table-wrap { margin-top: 12px; overflow-x: auto; border-left: 4px solid #EBAF24; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; background: #f3f2f1; }
+    body.dark table { background: #1a1a1a; }
+    th, td { padding: 8px; text-align: left; white-space: nowrap; }
+    th { font-size: 12px; text-transform: uppercase; color: #666; }
+    body.dark th { color: #aaa; }
+    td.num, th.num { text-align: right; }
+    tr.ours { background: #eef2ff; font-weight: bold; }
+    body.dark tr.ours { background: #0b0c0c; }
+    .club { display: flex; align-items: center; gap: 8px; }
+    .club img { width: 22px; height: 22px; object-fit: contain; }
+    .hide-sm { display: none; }
+    @media (min-width: 700px) { .hide-sm { display: table-cell; } }
+    footer {
+      margin-top: 48px;
+      padding: 20px;
+      border-top: 1px solid #e0e0e0;
+      text-align: center;
+      font-size: 13px;
+      color: #0C4491;
+    }
+    body.dark footer { border-top-color: #333; color: #aaa; }
+    .note { font-size: 13px; color: #555; }
+    body.dark .note { color: #aaa; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <a href="index.html"><img src="coat-of-arms.png" alt="Coat of Arms of Southcliff"></a>
+  </div>
+  <div class="title-wrap">
+    <div class="title">Brighton &amp; Hove Albion</div>
+    <div class="theme-toggle"><button type="button" id="themeBtn">Dark</button></div>
+  </div>
+  <div class="flag"><img src="flag.png" alt="Flag of Southcliff"></div>
+</header>
 
+<nav>
+  <a href="index.html">Home</a>
+  <a href="government.html">Government</a>
+  <a href="constitution.html">Constitution</a>
+  <a href="citizenship.html">Citizenship</a>
+  <a href="announcements.html">Announcements</a>
+  <a href="anthem.html">National Anthem</a>
+  <a href="albion.html" aria-current="page">Albion</a>
+</nav>
+
+<main>
+  <div class="head-row">
+    <div>
+      <p class="kicker">Westcliff match centre</p>
+      <h1>Fixtures and results</h1>
+    </div>
+    <button type="button" id="refresh">Refresh</button>
+  </div>
+
+  <p class="note" id="updated">Kick-off times are UK time. Live matches update automatically.</p>
+
+  <div id="hero" aria-live="polite">
+    <div class="panel"><p>Loading the Albion&rsquo;s fixtures&hellip;</p></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+  <div class="form" id="form"></div>
+
+  <h2 id="fixtures-heading">Upcoming fixtures</h2>
+  <div class="filters" id="filters" role="group" aria-label="Filter fixtures by competition"></div>
+  <div class="list" id="fixtures"></div>
+
+  <h2>Results</h2>
+  <div class="list" id="results"></div>
+
+  <h2>Premier League table</h2>
+  <div class="table-wrap" id="table"></div>
+
+  <p class="note">
+    Fixtures, results and live scores are supplied by ESPN and refresh automatically.
+    Select any match for the goal and card details.
+  </p>
+  <noscript>
+    <div class="panel">
+      <p>This page needs JavaScript to load fixtures, results and live scores.</p>
+    </div>
+  </noscript>
+</main>
+
+<footer>&copy; Republic of Southcliff. All rights reserved.</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var TEAM = "331";
+  var API = "https://site.api.espn.com/apis/site/v2/sports/soccer";
+  var STANDINGS = "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings";
+  var COMPS = [
+    { slug: "eng.1", group: "league" },
+    { slug: "uefa.europa.conf", group: "europe" },
+    { slug: "eng.league_cup", group: "cup" },
+    { slug: "eng.fa", group: "cup" }
+  ];
+  var FILTERS = [
+    { id: "all", label: "All" },
+    { id: "league", label: "Premier League" },
+    { id: "europe", label: "Europe" },
+    { id: "cup", label: "Cups" }
+  ];
+  var TIMINGS = { live: 30000, idle: 600000 };
+
+  var state = {
+    matches: [],
+    table: [],
+    filter: "all",
+    open: null,
+    extras: {},
+    loadedAt: 0,
+    loading: false
+  };
+  var timer = null;
+
+  /* ---------- helpers ---------- */
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      if (c === "&") return "&amp;";
+      if (c === "<") return "&lt;";
+      if (c === ">") return "&gt;";
+      if (c === '"') return "&quot;";
+      return "&#39;";
+    });
+  }
+
+  function ukParts(date) {
+    var parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(date);
+    var out = {};
+    parts.forEach(function (part) { out[part.type] = part.value; });
+    return { year: Number(out.year), month: Number(out.month), day: Number(out.day) };
+  }
+
+  function seasonYear(date) {
+    var parts = ukParts(date);
+    return parts.month >= 7 ? parts.year : parts.year - 1;
+  }
+
+  function ukStamp(date) {
+    var parts = ukParts(date);
+    return String(parts.year) + String(parts.month).padStart(2, "0") + String(parts.day).padStart(2, "0");
+  }
+
+  function sameUkDay(iso, now) {
+    if (!iso) return false;
+    return ukStamp(new Date(iso)) === ukStamp(now);
+  }
+
+  function logo(team) {
+    var logos = team && team.logos;
+    if (!logos || !logos.length) return "";
+    for (var i = 0; i < logos.length; i++) {
+      var href = logos[i] && logos[i].href;
+      if (href && href.indexOf("https://a.espncdn.com/") === 0 && (!logos[i].rel || logos[i].rel.indexOf("dark") === -1)) {
+        return href;
+      }
+    }
+    var first = logos[0] && logos[0].href;
+    return first && first.indexOf("https://a.espncdn.com/") === 0 ? first : "";
+  }
+
+  function crest(src) {
+    return src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : "";
+  }
+
+  function getJson(url) {
+    return fetch(url, { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    });
+  }
+
+  function settled(promise) {
+    return promise.then(function (data) { return data; }, function () { return null; });
+  }
+
+  function timeLabel(iso) {
+    if (!iso) return "";
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).format(new Date(iso));
+  }
+
+  function dateLabel(iso) {
+    if (!iso) return "Date to be confirmed";
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short"
+    }).format(new Date(iso));
+  }
+
+  function fullDateLabel(iso) {
+    if (!iso) return "Date to be confirmed";
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London", weekday: "long", day: "numeric", month: "long", year: "numeric"
+    }).format(new Date(iso));
+  }
+
+  function countdown(iso) {
+    var diff = new Date(iso).getTime() - Date.now();
+    if (isNaN(diff) || diff <= 0) return "Kick-off";
+    var mins = Math.floor(diff / 60000);
+    var days = Math.floor(mins / 1440);
+    var hours = Math.floor((mins % 1440) / 60);
+    if (days > 1) return "in " + days + " days";
+    if (days === 1) return "in 1 day " + hours + "h";
+    var seconds = Math.floor((diff % 60000) / 1000);
+    return hours + "h " + String(mins % 60).padStart(2, "0") + "m " + String(seconds).padStart(2, "0") + "s";
+  }
+
+  /* ---------- reading ESPN data ---------- */
+
+  function scoreOf(side) {
+    var score = side && side.score;
+    if (score == null) return null;
+    if (typeof score === "object") {
+      if (score.displayValue != null) return String(score.displayValue);
+      if (score.value != null) return String(score.value);
+      return null;
+    }
+    return String(score);
+  }
+
+  function statusOf(competition) {
+    var status = competition.status || {};
+    var type = status.type || {};
+    var name = type.name || "";
+    var label = "";
+    var state = type.state === "in" ? "in" : type.state === "post" ? "post" : "pre";
+
+    if (state === "in") {
+      if (name.indexOf("HALFTIME") !== -1) label = "Half-time";
+      else if (name.indexOf("EXTRA") !== -1 || name.indexOf("SHOOTOUT") !== -1) label = "Extra time " + (status.displayClock || "");
+      else label = status.displayClock || "Live";
+    } else if (state === "post") {
+      if (name.indexOf("PEN") !== -1) label = "After penalties";
+      else if (name.indexOf("EXTRA") !== -1 || name.indexOf("AET") !== -1) label = "After extra time";
+      else if (name.indexOf("ABANDONED") !== -1) label = "Abandoned";
+      else label = "Full time";
+    } else {
+      if (name.indexOf("POSTPONED") !== -1) { state = "off"; label = "Postponed"; }
+      else if (name.indexOf("CANCEL") !== -1) { state = "off"; label = "Cancelled"; }
+      else if (name.indexOf("SUSPEND") !== -1) { state = "off"; label = "Suspended"; }
+      else label = "Kick-off " + timeLabel(competition.date);
+    }
+
+    return { state: state, label: label, detail: type.shortDetail || "" };
+  }
+
+  function readSide(raw) {
+    var team = raw.team || {};
+    return {
+      id: String(team.id || ""),
+      name: team.shortDisplayName || team.displayName || "Opponent",
+      full: team.displayName || "Opponent",
+      logo: logo(team),
+      score: scoreOf(raw),
+      pens: raw.score && raw.score.shootoutScore != null ? String(raw.score.shootoutScore) : null,
+      winner: raw.winner === true
+    };
+  }
+
+  function outcome(home, away, state) {
+    if (state !== "post") return null;
+    var ours = home.id === TEAM ? home : away.id === TEAM ? away : null;
+    var theirs = home.id === TEAM ? away : home;
+    if (!ours) return null;
+    if (ours.winner !== theirs.winner) return ours.winner ? "W" : "L";
+    if (ours.score == null || theirs.score == null) return null;
+    var a = Number(ours.score);
+    var b = Number(theirs.score);
+    if (isNaN(a) || isNaN(b)) return null;
+    return a > b ? "W" : a < b ? "L" : "D";
+  }
+
+  function readEvent(event, comp) {
+    var competition = event.competitions && event.competitions[0];
+    if (!competition || !competition.competitors) return null;
+    var home = null;
+    var away = null;
+    competition.competitors.forEach(function (competitor) {
+      if (competitor.homeAway === "home") home = readSide(competitor);
+      if (competitor.homeAway === "away") away = readSide(competitor);
+    });
+    if (!home || !away) return null;
+    if (home.id !== TEAM && away.id !== TEAM) return null;
+
+    var status = statusOf(competition);
+    var league = event.league || {};
+    var venue = competition.venue || {};
+
+    return {
+      id: String(event.id || competition.id || ""),
+      slug: comp.slug,
+      group: comp.group,
+      competition: league.shortName || league.name || comp.slug,
+      kickoff: event.date || competition.date || "",
+      venue: venue.fullName || "",
+      city: venue.address && venue.address.city ? venue.address.city : "",
+      state: status.state,
+      statusLabel: status.label,
+      statusDetail: status.detail,
+      home: home,
+      away: away,
+      result: outcome(home, away, status.state)
+    };
+  }
+
+  function rank(state) {
+    return state === "in" ? 3 : state === "post" ? 2 : state === "off" ? 1 : 0;
+  }
+
+  function merge(prev, next) {
+    var chosen = rank(next.state) >= rank(prev.state) ? next : prev;
+    ["home", "away"].forEach(function (key) {
+      if (next[key].logo) prev[key].logo = next[key].logo;
+      if (next[key].name) prev[key].name = next[key].name;
+      if (next[key].full) prev[key].full = next[key].full;
+      if (next[key].score != null) prev[key].score = next[key].score;
+      if (next[key].pens != null) prev[key].pens = next[key].pens;
+      prev[key].winner = prev[key].winner || next[key].winner;
+    });
+    return {
+      id: next.id || prev.id,
+      slug: prev.slug || next.slug,
+      group: prev.group || next.group,
+      competition: prev.competition || next.competition,
+      kickoff: prev.kickoff || next.kickoff,
+      venue: prev.venue || next.venue,
+      city: prev.city || next.city,
+      state: chosen.state,
+      statusLabel: chosen.statusLabel,
+      statusDetail: chosen.statusDetail,
+      home: prev.home,
+      away: prev.away,
+      result: outcome(prev.home, prev.away, chosen.state)
+    };
+  }
+
+  function readTable(payload) {
+    var group = payload && payload.children && payload.children[0];
+    var entries = group && group.standings && group.standings.entries;
+    if (!entries) return [];
+    return entries.map(function (entry) {
+      var team = entry.team || {};
+      var value = function (name) {
+        var stats = entry.stats || [];
+        for (var i = 0; i < stats.length; i++) {
+          if (stats[i].name === name) return stats[i].displayValue != null ? stats[i].displayValue : String(stats[i].value);
+        }
+        return "";
+      };
+      return {
+        id: String(team.id || ""),
+        rank: value("rank"),
+        name: team.shortDisplayName || team.displayName || "",
+        logo: logo(team),
+        played: value("gamesPlayed"),
+        wins: value("wins"),
+        draws: value("ties"),
+        losses: value("losses"),
+        gd: value("pointDifferential"),
+        points: value("points")
+      };
+    }).sort(function (a, b) { return Number(a.rank) - Number(b.rank); });
+  }
+
+  /* ---------- loading ---------- */
+
+  function build(params) {
+    var season = seasonYear(new Date());
+    var jobs = COMPS.map(function (comp) {
+      var base = API + "/" + comp.slug + "/teams/" + TEAM + "/schedule?season=" + season;
+      return Promise.all([settled(getJson(base)), settled(getJson(base + "&fixture=true"))]).then(function (data) {
+        return { comp: comp, played: data[0], upcoming: data[1] };
+      });
+    });
+    jobs.push(settled(getJson(STANDINGS)));
+
+    return Promise.all(jobs).then(function (payloads) {
+      var standings = payloads.pop();
+      var map = {};
+
+      payloads.forEach(function (payload) {
+        [payload.played, payload.upcoming].forEach(function (data) {
+          if (!data || !data.events) return;
+          data.events.forEach(function (event) {
+            var match = readEvent(event, payload.comp);
+            if (!match) return;
+            map[match.id] = map[match.id] ? merge(map[match.id], match) : match;
+          });
+        });
+      });
+
+      var matches = Object.keys(map).map(function (id) { return map[id]; });
+      matches.sort(function (a, b) { return a.kickoff < b.kickoff ? -1 : 1; });
+
+      var table = readTable(standings);
+      if (!matches.length && !table.length) throw new Error("empty");
+
+      state.matches = matches;
+      state.table = table;
+      state.loadedAt = Date.now();
+      return liveUpdate();
+    });
+  }
+
+  function liveUpdate() {
+    var now = new Date();
+    var slugs = [];
+    state.matches.forEach(function (match) {
+      if (match.state === "in" || sameUkDay(match.kickoff, now)) {
+        if (slugs.indexOf(match.slug) === -1) slugs.push(match.slug);
+      }
+    });
+    if (!slugs.length) return Promise.resolve();
+
+    return Promise.all(slugs.map(function (slug) {
+      return settled(getJson(API + "/" + slug + "/scoreboard"));
+    })).then(function (payloads) {
+      var byId = {};
+      state.matches.forEach(function (match) { byId[match.id] = match; });
+      payloads.forEach(function (data, index) {
+        if (!data || !data.events) return;
+        var comp = COMPS.filter(function (item) { return item.slug === slugs[index]; })[0];
+        if (!comp) return;
+        data.events.forEach(function (event) {
+          var fresh = readEvent(event, comp);
+          if (!fresh || !byId[fresh.id]) return;
+          byId[fresh.id] = merge(byId[fresh.id], fresh);
+        });
+      });
+      state.matches = Object.keys(byId).map(function (id) { return byId[id]; }).sort(function (a, b) {
+        return a.kickoff < b.kickoff ? -1 : 1;
+      });
+    });
+  }
+
+  function load(options) {
+    if (state.loading) return;
+    state.loading = true;
+    var quiet = options && options.quiet;
+    if (!quiet) setNote("Updating&hellip;");
+
+    var task = options && options.liveOnly
+      ? liveUpdate()
+      : build();
+
+    task.then(function () {
+      state.loading = false;
+      state.loadedAt = Date.now();
+      render();
+      return loadTimeline();
+    }).catch(function () {
+      state.loading = false;
+      renderError();
+    }).then(function () {
+      schedule();
+    });
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    var live = currentLive();
+    timer = setTimeout(function () {
+      load({ liveOnly: !!live, quiet: true });
+    }, live ? TIMINGS.live : TIMINGS.idle);
+  }
+
+  /* ---------- derived views ---------- */
+
+  function currentLive() {
+    for (var i = 0; i < state.matches.length; i++) if (state.matches[i].state === "in") return state.matches[i];
+    return null;
+  }
+
+  function nextFixture() {
+    for (var i = 0; i < state.matches.length; i++) if (state.matches[i].state === "pre") return state.matches[i];
+    return null;
+  }
+
+  function fixtures() {
+    return state.matches.filter(function (match) { return match.state === "pre" || match.state === "off"; });
+  }
+
+  function results() {
+    return state.matches.filter(function (match) { return match.state === "post"; }).slice().reverse();
+  }
+
+  function brightonRow() {
+    for (var i = 0; i < state.table.length; i++) if (state.table[i].id === TEAM) return state.table[i];
+    return null;
+  }
+
+  function passes(match) {
+    return state.filter === "all" || match.group === state.filter;
+  }
+
+  /* ---------- rendering ---------- */
+
+  function setNote(html) {
+    document.getElementById("updated").innerHTML = html;
+  }
+
+  function stat(label, value) {
+    return '<div class="stat"><span>' + esc(label) + "</span><strong>" + esc(value) + "</strong></div>";
+  }
+
+  function side(side, right) {
+    return '<div class="team' + (right ? " right" : "") + '">' + crest(side.logo) +
+      "<span>" + esc(side.name) + "</span></div>";
+  }
+
+  function scoreLine(match) {
+    var home = match.home.score == null ? "\u2013" : match.home.score;
+    var away = match.away.score == null ? "\u2013" : match.away.score;
+    var line = home + "\u2013" + away;
+    if (match.home.pens || match.away.pens) {
+      line += " (" + (match.home.pens || 0) + "\u2013" + (match.away.pens || 0) + " pens)";
+    }
+    return line;
+  }
+
+  function nextHero(match) {
+    var when = dateLabel(match.kickoff);
+    var place = [match.venue, match.city].filter(Boolean).join(", ");
+    return '<section class="panel"><p class="comp">' + esc(match.competition) + "</p>" +
+      '<p class="muted">' + esc(fullDateLabel(match.kickoff)) + " \u00b7 kick-off " + esc(timeLabel(match.kickoff)) +
+      (place ? " \u00b7 " + esc(place) : "") + "</p>" +
+      '<div class="hero-teams">' + side(match.home, false) +
+      '<div class="clock" id="countdown">' + esc(countdown(match.kickoff)) + "<small>to kick-off</small></div>" +
+      side(match.away, true) + "</div>" +
+      '<p class="muted">Next up \u00b7 ' + esc(when) + "</p></section>";
+  }
+
+  function liveHero(match, events) {
+    var place = [match.venue, match.city].filter(Boolean).join(", ");
+    return '<section class="panel live"><div class="live-flag"><span class="dot" aria-hidden="true"></span>Live \u00b7 ' +
+      esc(match.competition) + "</div>" +
+      '<div class="hero-teams">' + side(match.home, false) +
+      '<div class="clock">' + esc(scoreLine(match)) + "<small>" + esc(match.statusLabel) + "</small></div>" +
+      side(match.away, true) + "</div>" +
+      (place ? '<p class="muted">' + esc(place) + "</p>" : "") +
+      timelineHtml(events) + "</section>";
+  }
+
+  function timelineHtml(events) {
+    if (!events) return '<p class="muted">Loading the match timeline&hellip;</p>';
+    if (!events.length) return '<p class="muted">No goals or cards yet.</p>';
+    return events.map(function (event) {
+      return '<div class="event"><span class="minute">' + esc(event.minute || "\u2013") + "</span><span>" +
+        (event.kind === "goal" ? "\u26bd " : "") + "<strong>" + esc(event.player) + "</strong> \u2014 " +
+        esc(event.text) + "</span></div>";
+    }).join("");
+  }
+
+  function matchRow(match) {
+    var played = match.state === "post";
+    var score = played ? scoreLine(match) : match.state === "off" ? "" : "v";
+
+    var open = state.open === match.id;
+    var detail = "";
+
+    if (open) {
+      var extras = state.extras[match.id];
+      if (extras === undefined) {
+        detail = '<div class="detail"><p class="muted">Loading match details&hellip;</p></div>';
+      } else if (!extras.length) {
+        detail = '<div class="detail"><p class="muted">No goals or cards recorded for this match.</p></div>';
+      } else {
+        detail = '<div class="detail">' + extras.map(function (event) {
+          return '<div class="event"><span class="minute">' + esc(event.minute || "\u2013") + "</span><span>" +
+            (event.kind === "goal" ? "\u26bd " : "") + "<strong>" + esc(event.player) + "</strong> \u2014 " +
+            esc(event.text) + "</span></div>";
+        }).join("") + "</div>";
+      }
+    }
+
+    return '<button class="match" type="button" data-id="' + esc(match.id) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+      '<div class="row"><div><div class="when">' + esc(dateLabel(match.kickoff)) + '</div><div class="muted">' +
+      esc(played ? match.statusLabel : match.state === "off" ? match.statusLabel : timeLabel(match.kickoff)) +
+      '</div></div><div style="flex:1"><div class="comp">' + esc(match.competition) + '</div><div class="sides">' +
+      crest(match.home.logo) + esc(match.home.name) + ' <span class="score">' + esc(score) + "</span> " +
+      crest(match.away.logo) + esc(match.away.name) + "</div></div>" +
+      (match.result ? '<span class="pill ' + match.result + '">' + match.result + "</span>" : "") +
+      "</div></button>" + detail;
+  }
+
+  function listHtml(items, empty) {
+    if (!items.length) return '<div class="panel"><p class="muted">' + esc(empty) + "</p></div>";
+    return items.map(matchRow).join("");
+  }
+
+  function tableHtml() {
+    if (!state.table.length) return '<div class="panel"><p class="muted">The table is unavailable right now.</p></div>';
+    var rows = state.table.map(function (row) {
+      return '<tr class="' + (row.id === TEAM ? "ours" : "") + '"><td class="num">' + esc(row.rank) +
+        '</td><td><div class="club">' + crest(row.logo) + esc(row.name) + "</div></td>" +
+        '<td class="num">' + esc(row.played) + '</td><td class="num hide-sm">' + esc(row.wins) +
+        '</td><td class="num hide-sm">' + esc(row.draws) + '</td><td class="num hide-sm">' + esc(row.losses) +
+        '</td><td class="num">' + esc(row.gd) + '</td><td class="num">' + esc(row.points) + "</td></tr>";
+    }).join("");
+    return "<table><caption class=\"muted\" style=\"text-align:left;padding:8px\">Premier League \u00b7 current season</caption>" +
+      '<thead><tr><th class="num">Pos</th><th>Club</th><th class="num">P</th>' +
+      '<th class="num hide-sm">W</th><th class="num hide-sm">D</th><th class="num hide-sm">L</th>' +
+      '<th class="num">GD</th><th class="num">Pts</th></tr></thead><tbody>' + rows + "</tbody></table>";
+  }
+
+  function render() {
+    var live = currentLive();
+    var next = nextFixture();
+    var row = brightonRow();
+    var form = results().filter(function (match) { return match.group === "league" && match.result; }).slice(0, 5);
+
+    document.getElementById("hero").innerHTML = live
+      ? liveHero(live, state.extras[live.id])
+      : next
+        ? nextHero(next)
+        : '<section class="panel"><p>The season&rsquo;s fixtures are complete. Check back when the new season is announced.</p></section>';
+
+    document.getElementById("stats").innerHTML =
+      stat("League position", row ? row.rank : "\u2013") +
+      stat("Points", row ? row.points : "\u2013") +
+      stat("Record", row ? row.wins + "W " + row.draws + "D " + row.losses + "L" : "\u2013") +
+      stat("Goal difference", row ? row.gd : "\u2013");
+
+    document.getElementById("form").innerHTML = form.length
+      ? '<span class="muted">Recent league form</span>' + form.map(function (match) {
+          return '<span class="pill ' + match.result + '" title="' + esc(dateLabel(match.kickoff) + ": " + match.home.name + " " +
+            (match.home.score || 0) + "-" + (match.away.score || 0) + " " + match.away.name) + '">' + match.result + "</span>";
+        }).join("")
+      : "";
+
+    document.getElementById("filters").innerHTML = FILTERS.map(function (filter) {
+      return '<button type="button" data-filter="' + filter.id + '" aria-pressed="' +
+        (state.filter === filter.id ? "true" : "false") + '">' + esc(filter.label) + "</button>";
+    }).join("");
+
+    document.getElementById("fixtures").innerHTML =
+      listHtml(fixtures().filter(passes), "No fixtures listed for this competition.");
+    document.getElementById("results").innerHTML =
+      listHtml(results().filter(passes), "No results in this competition yet.");
+
+    var tableBox = document.getElementById("table");
+    tableBox.innerHTML = tableHtml();
+
+    setNote("Kick-off times are UK time. Live data from ESPN, updated " + timeLabel(new Date().toISOString()) +
+      (live ? " \u00b7 this match refreshes every 30 seconds." : " \u00b7 refresh for the latest."));
+  }
+
+  function renderError() {
+    document.getElementById("hero").innerHTML =
+      '<section class="panel"><p><strong>Live scores could not be loaded.</strong></p>' +
+      "<p class=\"muted\">Check your connection and press Refresh, or visit " +
+      '<a href="https://www.espn.co.uk/football/team/fixtures/_/id/331/brighton-hove-albion">ESPN&rsquo;s Brighton page</a>.</p></section>';
+    setNote("Could not reach the football data service.");
+  }
+
+  /* ---------- match timeline ---------- */
+
+  function readTimeline(summary) {
+    var events = summary && summary.keyEvents;
+    if (!events) return [];
+    var out = [];
+    events.forEach(function (event) {
+      var text = (event.type && event.type.text) || "";
+      var kind = "";
+      if (text === "Goal") kind = "goal";
+      else if (text === "Own Goal") kind = "goal";
+      else if (text === "Penalty - Scored") kind = "goal";
+      else if (text === "Yellow Card") kind = "card";
+      else if (text === "Red Card") kind = "card";
+      else if (text === "Second Yellow Card") kind = "card";
+      if (!kind) return;
+      var person = event.participants && event.participants[0] && event.participants[0].athlete;
+      out.push({
+        minute: (event.clock && event.clock.displayValue) || "",
+        player: (person && person.displayName) || "",
+        text: text,
+        kind: kind
+      });
+    });
+    return out;
+  }
+
+  function loadTimeline() {
+    var live = currentLive();
+    if (!live) return Promise.resolve();
+    return getJson(API + "/" + live.slug + "/summary?event=" + live.id).then(function (summary) {
+      state.extras[live.id] = readTimeline(summary);
+      render();
+    }, function () {
+      state.extras[live.id] = [];
+      render();
+    });
+  }
+
+  function loadResultDetail(id) {
+    var match = null;
+    for (var i = 0; i < state.matches.length; i++) if (state.matches[i].id === id) match = state.matches[i];
+    if (!match || state.extras[id] !== undefined) return;
+    getJson(API + "/" + match.slug + "/summary?event=" + id).then(function (summary) {
+      state.extras[id] = readTimeline(summary);
+      render();
+    }, function () {
+      state.extras[id] = [];
+      render();
+    });
+  }
+
+  /* ---------- events ---------- */
+
+  document.getElementById("filters").addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-filter]");
+    if (!button) return;
+    state.filter = button.getAttribute("data-filter");
+    render();
+  });
+
+  document.body.addEventListener("click", function (event) {
+    var button = event.target.closest(".match");
+    if (!button) return;
+    var id = button.getAttribute("data-id");
+    state.open = state.open === id ? null : id;
+    render();
+    if (state.open) loadResultDetail(id);
+  });
+
+  document.getElementById("refresh").addEventListener("click", function () {
+    load({ quiet: false });
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", function () {
+    document.body.classList.toggle("dark");
+    var dark = document.body.classList.contains("dark");
+    localStorage.setItem("southcliff-theme", dark ? "dark" : "light");
+    this.textContent = dark ? "Light" : "Dark";
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && Date.now() - state.loadedAt > 120000) load({ quiet: true });
+  });
+
+  setInterval(function () {
+    var node = document.getElementById("countdown");
+    var next = nextFixture();
+    if (node && next) node.innerHTML = esc(countdown(next.kickoff)) + "<small>to kick-off</small>";
+  }, 1000);
+
+  if (localStorage.getItem("southcliff-theme") === "dark") {
+    document.body.classList.add("dark");
+    document.getElementById("themeBtn").textContent = "Light";
+  }
+
+  load({ quiet: true });
+})();
+</script>
+</body>
+</html>
