@@ -1,0 +1,145 @@
+/* Shared dark mode for Republic of Southcliff pages.
+   Activated by a "dark" class on <html>, set by theme.js. */
+
+html.dark body {
+  background: #0b0c0c;
+  color: #ffffff;
+}
+
+html.dark header {
+  background: #0b0c0c;
+  border-bottom-color: #1e5bd7;
+}
+
+html.dark .title,
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark strong,
+html.dark .title2,
+html.dark .anthem-title,
+html.dark .name {
+  color: #7fb2ff;
+}
+
+html.dark a {
+  color: #7fb2ff;
+}
+
+html.dark a:hover {
+  color: #EBAF24;
+}
+
+html.dark .card,
+html.dark .panel,
+html.dark .notice,
+html.dark .contact,
+html.dark .video,
+html.dark .stat,
+html.dark .match,
+html.dark .detail,
+html.dark table {
+  background: #1a1a1a;
+}
+
+html.dark .contact {
+  border-left-color: #1e5bd7;
+}
+
+html.dark .notice,
+html.dark .card,
+html.dark .panel {
+  border-left-color: #EBAF24;
+}
+
+html.dark .video,
+html.dark .person img {
+  border-color: #1e5bd7;
+}
+
+html.dark h2,
+html.dark .constitution h2 {
+  border-bottom-color: #EBAF24;
+}
+
+html.dark input,
+html.dark textarea {
+  background: #1a1a1a;
+  color: #ffffff;
+  border-color: #555;
+}
+
+html.dark button {
+  background: #1e5bd7;
+  color: #ffffff;
+}
+
+html.dark button:hover {
+  background: #EBAF24;
+  color: #0b0c0c;
+}
+
+html.dark footer {
+  border-top-color: #333;
+  color: #aaaaaa;
+}
+
+html.dark .note,
+html.dark .date,
+html.dark .muted,
+html.dark .role,
+html.dark .comp,
+html.dark .status,
+html.dark .kicker {
+  color: #aaaaaa;
+}
+
+html.dark .flag img {
+  background: #0b0c0c;
+}
+
+html.dark tr.ours {
+  background: #0b0c0c;
+}
+
+html.dark .pill.L {
+  background: #ffffff;
+  color: #0b0c0c;
+}
+
+/* Floating toggle, used on pages without a header button */
+.theme-toggle-fixed {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 22px;
+  background: #0C4491;
+  color: #ffffff;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.theme-toggle-fixed:hover {
+  background: #EBAF24;
+  color: #0b0c0c;
+}
+
+html.dark .theme-toggle-fixed {
+  background: #1e5bd7;
+}
+
+html.dark .theme-toggle-fixed:hover {
+  background: #EBAF24;
+  color: #0b0c0c;
+}
+
+.theme-toggle-fixed:focus-visible {
+  outline: 3px solid #EBAF24;
+  outline-offset: 2px;
+}
