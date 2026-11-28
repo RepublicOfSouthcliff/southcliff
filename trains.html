@@ -16,43 +16,9 @@
     body.dark { background: #0b0c0c; color: #ffffff; }
     a { color: #0C4491; }
     body.dark a { color: #7fb2ff; }
-    header {
-      display: grid;
-      grid-template-columns: 72px 1fr 72px;
-      align-items: center;
-      gap: 10px;
-      padding: 16px 22px;
-      border-bottom: 4px solid #0C4491;
-    }
-    body.dark header { border-bottom-color: #1e5bd7; }
-    @media (min-width: 700px) {
-      header { grid-template-columns: 120px 1fr 120px; }
-    }
-    .logo img, .flag img { height: 72px; width: auto; display: block; }
-    @media (min-width: 700px) {
-      .logo img, .flag img { height: 100px; }
-    }
-    .flag { display: flex; justify-content: flex-end; }
-    .title-wrap { text-align: center; min-width: 0; }
-    .title {
-      font-size: clamp(18px, 3vw, 34px);
-      font-weight: 900;
-      color: #0C4491;
-      letter-spacing: 0.5px;
-      line-height: 1.2;
-    }
-    body.dark .title { color: #7fb2ff; }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 20px;
-      padding: 12px 22px;
-      border-bottom: 1px solid #e0e0e0;
-    }
-    body.dark nav { border-bottom-color: #333; }
-    nav a { color: #0C4491; text-decoration: none; font-weight: bold; }
+    /* Header, logo and nav layout come from site.css, which loads after this block.
+       Dark nav links need this rule because site.css sets a light colour later in the cascade. */
     body.dark nav a { color: #7fb2ff; }
-    nav a:hover, nav a[aria-current="page"] { color: #EBAF24; }
     main { max-width: 900px; margin: 32px auto; padding: 0 20px; }
     h1, h2 { color: #0C4491; }
     body.dark h1, body.dark h2 { color: #7fb2ff; }
@@ -419,32 +385,28 @@
   var callingChipName = document.getElementById("calling-chip-name");
   var clearCalling = document.getElementById("clear-calling");
   var moreButton = document.getElementById("more");
+  var quickEl = document.getElementById("quick");
   var modeStandard = document.getElementById("mode-standard");
   var modeDetailed = document.getElementById("mode-detailed");
 
   /* ---------- helpers ---------- */
 
+  var ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+  var TIME_FMT = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  });
+
+  var CLOCK_FMT = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+  });
+
   function esc(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
-      if (c === "&") return "&amp;";
-      if (c === "<") return "&lt;";
-      if (c === ">") return "&gt;";
-      if (c === '"') return "&quot;";
-      return "&#39;";
-    });
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) { return ESCAPES[c]; });
   }
 
   function ukTime(iso) {
-    if (!iso) return "";
-    return new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-    }).format(new Date(iso));
-  }
-
-  function clockLabel() {
-    return new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
-    }).format(new Date());
+    return iso ? TIME_FMT.format(new Date(iso)) : "";
   }
 
   function get(url) {
@@ -594,7 +556,7 @@
     var estimate = departs.estimate || {};
     if (estimate.type === "cancelled") return { state: "cancelled", text: "Cancelled" };
     if (!estimate.at) return { state: "unknown", text: "" };
-    var delay = typeof departs.delay_minutes === "number" ? departs.delay_minutes : 0;
+    var delay = departs.delay_minutes || 0;
     if (delay > 0) return { state: "late", text: "Exp " + ukTime(estimate.at) + " (+" + delay + ")" };
     if (delay < 0) return { state: "early", text: "Exp " + ukTime(estimate.at) + " (" + delay + ")" };
     if (estimate.type === "actual") return { state: "ontime", text: ukTime(estimate.at) };
@@ -635,13 +597,12 @@
     var operator = train.operator && train.operator.name ? train.operator.name : "";
     var cancelled = estimate.state === "cancelled";
 
-    var meta = [operator, train.headcode].filter(Boolean).join(" \u00b7 ");
-    if (state.detail && origin.name && origin.name !== destination.name) {
-      meta += (meta ? " \u00b7 " : "") + "from " + esc(origin.name);
-    }
+    var metaParts = [operator, train.headcode];
+    if (state.detail && origin.name && origin.name !== destination.name) metaParts.push("from " + origin.name);
     if (service.via && service.via.length) {
-      meta += (meta ? " \u00b7 " : "") + "via " + esc(service.via.map(function (via) { return via.name; }).join(", "));
+      metaParts.push("via " + service.via.map(function (via) { return via.name; }).join(", "));
     }
+    var meta = metaParts.filter(Boolean).map(esc).join(" \u00b7 ");
 
     var callsHtml = "";
     if (calls.length) {
@@ -688,9 +649,7 @@
       board.innerHTML = state.services.map(serviceHtml).join("");
     }
 
-    var updated = state.fetchedAt
-      ? new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(new Date(state.fetchedAt))
-      : "";
+    var updated = state.fetchedAt ? CLOCK_FMT.format(new Date(state.fetchedAt)) : "";
     noteEl.textContent = "Live from National Rail" + (updated ? " \u00b7 updated " + updated : "") +
       " \u00b7 refreshes every minute" + (state.callingAt ? " \u00b7 calling at " + (state.callingName || state.callingAt) : "");
     countEl.textContent = state.services.length + (state.services.length === 1 ? " departure" : " departures") + " shown";
@@ -723,82 +682,69 @@
     });
   }
 
-  /* ---------- detail switch ---------- */
+  /* ---------- station, calling point and detail switches ---------- */
+
+  function selectStation(crs, name) {
+    state.station = crs;
+    state.stationName = name || crs;
+    state.limit = PAGE;
+    state.error = "";
+    syncUrl();
+    load();
+  }
+
+  function setCallingAt(crs, name) {
+    state.callingAt = crs;
+    state.callingName = crs ? name || crs : "";
+    state.limit = PAGE;
+    if (crs) showCallingChip(); else hideCallingChip();
+    syncUrl();
+    load();
+  }
 
   function applyDetail() {
     modeStandard.setAttribute("aria-pressed", state.detail ? "false" : "true");
     modeDetailed.setAttribute("aria-pressed", state.detail ? "true" : "false");
   }
 
+  function setDetail(detail) {
+    state.detail = detail;
+    applyDetail();
+    syncUrl();
+    render();
+  }
+
   /* ---------- wiring ---------- */
 
-  attachSearch(stationInput, document.getElementById("station-results"), function (match) {
-    var value = match.crs || match.name;
-    if (!value) return;
-    state.station = value;
-    state.stationName = match.name || value;
-    state.limit = PAGE;
-    state.error = "";
-    syncUrl();
-    load();
-  });
+  function stationPick(use) {
+    return function (match) {
+      var value = match.crs || match.name;
+      if (value) use(value, match.name);
+    };
+  }
 
-  attachSearch(callingInput, document.getElementById("calling-results"), function (match) {
-    var value = match.crs || match.name;
-    if (!value) return;
-    state.callingAt = value;
-    state.callingName = match.name || value;
-    state.limit = PAGE;
-    showCallingChip();
-    syncUrl();
-    load();
-  });
+  attachSearch(stationInput, document.getElementById("station-results"), stationPick(selectStation));
+  attachSearch(callingInput, document.getElementById("calling-results"), stationPick(setCallingAt));
 
-  clearCalling.addEventListener("click", function () {
-    state.callingAt = "";
-    state.callingName = "";
-    state.limit = PAGE;
-    hideCallingChip();
-    syncUrl();
-    load();
-  });
+  clearCalling.addEventListener("click", function () { setCallingAt("", ""); });
 
-  document.getElementById("quick").innerHTML = QUICK.map(function (station) {
+  quickEl.innerHTML = QUICK.map(function (station) {
     return '<button type="button" data-crs="' + esc(station.crs) + '" data-name="' + esc(station.name) + '">' + esc(station.name) + "</button>";
   }).join("");
 
-  document.getElementById("quick").addEventListener("click", function (event) {
+  quickEl.addEventListener("click", function (event) {
     var button = event.target.closest("button[data-crs]");
-    if (!button) return;
-    state.station = button.getAttribute("data-crs");
-    state.stationName = button.getAttribute("data-name");
-    state.limit = PAGE;
-    state.error = "";
-    syncUrl();
-    load();
+    if (button) selectStation(button.getAttribute("data-crs"), button.getAttribute("data-name"));
   });
 
-  modeStandard.addEventListener("click", function () {
-    state.detail = false;
-    applyDetail();
-    syncUrl();
-    render();
-  });
+  modeStandard.addEventListener("click", function () { setDetail(false); });
+  modeDetailed.addEventListener("click", function () { setDetail(true); });
 
-  modeDetailed.addEventListener("click", function () {
-    state.detail = true;
-    applyDetail();
-    syncUrl();
-    render();
-  });
-
-  document.getElementById("refresh").addEventListener("click", function () {
-    load({ quiet: false });
-  });
+  document.getElementById("refresh").addEventListener("click", function () { load(); });
 
   moreButton.addEventListener("click", function () {
     state.limit += PAGE;
-    load({ quiet: false });
+    load();
   });
 
   document.addEventListener("visibilitychange", function () {
