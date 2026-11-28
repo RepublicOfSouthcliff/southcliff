@@ -162,6 +162,15 @@
     body.dark .clock { color: #7fb2ff; }
     .clock small { display: block; font-size: 13px; font-weight: bold; letter-spacing: 0.06em; text-transform: uppercase; color: #666; }
     body.dark .clock small { color: #aaa; }
+    /* Narrow screens: the clubs shared a row with the countdown and the team
+       names ran into it. Give the countdown its own row under the teams. */
+    @media (max-width: 620px) {
+      .hero-teams { flex-wrap: wrap; row-gap: 10px; }
+      #countdown { flex: 1 0 100%; order: 3; font-size: 21px; }
+    }
+    @media (max-width: 400px) {
+      .team img { width: 32px; height: 32px; }
+    }
     .live-flag {
       display: inline-flex;
       align-items: center;
