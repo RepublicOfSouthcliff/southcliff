@@ -209,6 +209,32 @@
     .stats-table td.num { width: 30%; font-weight: bold; text-align: left; }
     .stats-table td.num:last-child { text-align: right; }
     @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+    /* Europa Conference League */
+    .sub { font-size: 12px; font-weight: bold; letter-spacing: 0.06em; text-transform: uppercase; color: #666; margin: 18px 0 0; }
+    body.dark .sub { color: #aaa; }
+    .zone { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; flex: none; }
+    .zone-r16 { background: #2f9e44; }
+    .zone-seeded { background: #8fd6b0; }
+    .zone-unseeded { background: #9fb0c4; }
+    .zone-out { background: #e57373; }
+    .conf-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12px; color: #666; }
+    body.dark .conf-legend { color: #aaa; }
+    .conf-legend span { display: inline-flex; align-items: center; }
+    .round { background: #f3f2f1; border-left: 4px solid #EBAF24; padding: 10px 12px; margin-top: 10px; }
+    body.dark .round { background: #1a1a1a; }
+    .round-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .round-head .muted { font-size: 12px; }
+    .round p.muted { margin: 8px 0 0; }
+    .tag { background: #0C4491; color: #ffffff; font-size: 11px; font-weight: bold; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 3px; }
+    body.dark .tag { background: #7fb2ff; color: #0b0c0c; }
+    .leg { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 5px 0; border-bottom: 1px solid #e0e0e0; font-size: 14px; }
+    body.dark .leg { border-bottom-color: #333; }
+    .round .leg:last-child, .round .tie:last-child .leg:last-child { border-bottom: 0; }
+    .leg-date { flex: none; min-width: 84px; color: #666; }
+    body.dark .leg-date { color: #aaa; }
+    .leg-teams { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .leg-teams img { width: 18px; height: 18px; object-fit: contain; }
+    .round .more { margin-top: 10px; border-top: 1px solid #e0e0e0; padding-top: 2px; }
     .table-wrap { margin-top: 12px; overflow-x: auto; border-left: 4px solid #EBAF24; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; background: #f3f2f1; }
     body.dark table { background: #1a1a1a; }
@@ -288,6 +314,20 @@
   <h2>Premier League table</h2>
   <div class="table-wrap" id="table"></div>
 
+  <h2>Europa Conference League</h2>
+  <p class="note">Brighton&rsquo;s league phase table and the road through the knockout rounds.</p>
+
+  <h3 class="sub">League phase</h3>
+  <div class="table-wrap" id="conf-table">
+    <div class="panel"><p class="muted">Loading the Conference League table&hellip;</p></div>
+  </div>
+  <div class="conf-legend" id="conf-legend"></div>
+
+  <h3 class="sub">Knockout stage</h3>
+  <div id="conf-knockout">
+    <p class="muted">Loading the knockout rounds&hellip;</p>
+  </div>
+
   <p class="note">
     Fixtures, results and live scores are supplied by ESPN and refresh automatically.
     Select any match for the goal and card details.
@@ -308,6 +348,8 @@
   var TEAM = "331";
   var API = "https://site.api.espn.com/apis/site/v2/sports/soccer";
   var STANDINGS = "https://site.api.espn.com/apis/v2/sports/soccer/eng.1/standings";
+  var CONF_SLUG = "uefa.europa.conf";
+  var CONF_STANDINGS = "https://site.api.espn.com/apis/v2/sports/soccer/" + CONF_SLUG + "/standings";
   var COMPS = [
     { slug: "eng.1", group: "league" },
     { slug: "uefa.europa.conf", group: "europe" },
@@ -330,6 +372,9 @@
     extras: {},
     stats: {},
     statsOpen: {},
+    conf: null,
+    confOpen: {},
+    confLoading: false,
     loadedAt: 0,
     loading: false
   };
@@ -587,7 +632,8 @@
         draws: value("ties"),
         losses: value("losses"),
         gd: value("pointDifferential"),
-        points: value("points")
+        points: value("points"),
+        zone: (entry.note && entry.note.description) || ""
       };
     }).sort(function (a, b) { return Number(a.rank) - Number(b.rank); });
   }
@@ -628,6 +674,7 @@
       state.matches = matches;
       state.table = table;
       state.loadedAt = Date.now();
+      loadConference();
       return liveUpdate();
     });
   }
@@ -833,6 +880,258 @@
       '<th class="num">GD</th><th class="num">Pts</th></tr></thead><tbody>' + rows + "</tbody></table>";
   }
 
+  /* ---------- Europa Conference League ---------- */
+
+  var CONF_ROUNDS = [
+    { slug: "knockout-round-playoffs", tag: "R32", label: "Knockout play-offs" },
+    { slug: "round-of-16", tag: "R16", label: "Round of 16" },
+    { slug: "quarterfinals", tag: "QF", label: "Quarter-finals" },
+    { slug: "semifinals", tag: "SF", label: "Semi-finals" },
+    { slug: "final", tag: "F", label: "Final" }
+  ];
+
+  var ZONE_LABELS = {
+    "qualifies for round of 16": "Round of 16",
+    "knockout phase playoffs - seeded": "Play-offs (seeded)",
+    "knockout phase playoffs - unseeded": "Play-offs (unseeded)",
+    "eliminated": "Eliminated"
+  };
+
+  function zoneClass(zone) {
+    var key = String(zone || "").toLowerCase();
+    if (key === "qualifies for round of 16") return "zone-r16";
+    if (key === "knockout phase playoffs - seeded") return "zone-seeded";
+    if (key === "knockout phase playoffs - unseeded") return "zone-unseeded";
+    if (key === "eliminated") return "zone-out";
+    return "";
+  }
+
+  function zoneLabel(zone) {
+    return ZONE_LABELS[String(zone || "").toLowerCase()] || String(zone || "");
+  }
+
+  function monthsBetween(startIso, endIso) {
+    var out = [];
+    if (!startIso || !endIso) return out;
+    var start = new Date(startIso);
+    var end = new Date(endIso);
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return out;
+    var cursor = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
+    var last = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), 1));
+    var guard = 0;
+    while (cursor <= last && guard < 24) {
+      out.push(String(cursor.getUTCFullYear()) + String(cursor.getUTCMonth() + 1).padStart(2, "0"));
+      cursor = new Date(Date.UTC(cursor.getUTCFullYear(), cursor.getUTCMonth() + 1, 1));
+      guard++;
+    }
+    return out;
+  }
+
+  /* ESPN lists the knockouts as season types with a date window; the scoreboard
+     only accepts single dates or whole months, so the rounds are fetched by the
+     months those windows cover. */
+  function readRoundWindows(payload, season) {
+    var types = payload && payload.seasons && payload.seasons[0] && payload.seasons[0].types;
+    var windows = {};
+    var months = [];
+    (types || []).forEach(function (type) {
+      var name = String(type.name || "");
+      if (/league phase/i.test(name)) return;
+      var slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      if (!slug) return;
+      windows[slug] = { start: type.startDate || "", end: type.endDate || "" };
+      monthsBetween(type.startDate, type.endDate).forEach(function (month) {
+        if (months.indexOf(month) === -1) months.push(month);
+      });
+    });
+    if (!months.length) {
+      for (var month = 1; month <= 6; month++) months.push(String(season + 1) + String(month).padStart(2, "0"));
+    }
+    return { windows: windows, months: months };
+  }
+
+  function readLeg(event) {
+    var competition = event.competitions && event.competitions[0];
+    if (!competition || !competition.competitors) return null;
+    var home = null;
+    var away = null;
+    competition.competitors.forEach(function (competitor) {
+      if (competitor.homeAway === "home") home = readSide(competitor);
+      if (competitor.homeAway === "away") away = readSide(competitor);
+    });
+    if (!home || !away) return null;
+    var status = statusOf(competition);
+    var note = (competition.notes && competition.notes[0]) || (event.notes && event.notes[0]) || {};
+    return {
+      id: String(event.id || competition.id || ""),
+      date: event.date || competition.date || "",
+      home: home,
+      away: away,
+      state: status.state,
+      statusLabel: status.label,
+      note: note.text || ""
+    };
+  }
+
+  function readTies(events) {
+    var order = [];
+    var map = {};
+    events.forEach(function (event) {
+      var leg = readLeg(event);
+      if (!leg) return;
+      var key = [leg.home.id, leg.away.id].sort().join("v");
+      if (!map[key]) {
+        map[key] = { key: key, legs: [], hasUs: false, note: "" };
+        order.push(key);
+      }
+      var tie = map[key];
+      tie.legs.push(leg);
+      if (leg.home.id === TEAM || leg.away.id === TEAM) tie.hasUs = true;
+      var note = String(leg.note || "");
+      if (note && !/^[12](st|nd) Leg$/i.test(note)) tie.note = note.replace(/^[12](st|nd) Leg - /i, "");
+    });
+    return order.map(function (key) {
+      map[key].legs.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      return map[key];
+    });
+  }
+
+  function buildRounds(events, season, windows) {
+    var bySlug = {};
+    events.forEach(function (event) {
+      var info = event.season || {};
+      if (String(info.year) !== String(season)) return;
+      if (!info.slug || info.slug === "league-phase") return;
+      if (!bySlug[info.slug]) bySlug[info.slug] = [];
+      bySlug[info.slug].push(event);
+    });
+    return CONF_ROUNDS.map(function (round) {
+      return { def: round, window: windows[round.slug] || null, ties: readTies(bySlug[round.slug] || []) };
+    });
+  }
+
+  function loadConference() {
+    if (state.confLoading) return;
+    state.confLoading = true;
+
+    settled(getJson(CONF_STANDINGS)).then(function (payload) {
+      if (!payload) throw new Error("no conference standings");
+      var table = readTable(payload);
+      var season = Number(payload.season && payload.season.year) || seasonYear(new Date());
+      var calendar = readRoundWindows(payload, season);
+      var jobs = calendar.months.map(function (month) {
+        return settled(getJson(API + "/" + CONF_SLUG + "/scoreboard?dates=" + month + "&limit=1000"));
+      });
+      return Promise.all(jobs).then(function (pages) {
+        var events = [];
+        pages.forEach(function (page) {
+          if (page && page.events) events = events.concat(page.events);
+        });
+        state.conf = { season: season, table: table, rounds: buildRounds(events, season, calendar.windows) };
+      });
+    }).catch(function () {
+      state.conf = null;
+    }).then(function () {
+      state.confLoading = false;
+      renderConference();
+    });
+  }
+
+  function confTableHtml(rows) {
+    if (!rows.length) return '<div class="panel"><p class="muted">The Conference League table is not available yet.</p></div>';
+    var body = rows.map(function (row) {
+      var zone = zoneClass(row.zone);
+      return '<tr' + (row.id === TEAM ? ' class="ours"' : "") + '><td class="num">' + esc(row.rank) + "</td>" +
+        '<td><span class="club">' + (zone ? '<span class="zone ' + zone + '"></span>' : "") +
+        crest(row.logo) + esc(row.name) + "</span></td>" +
+        '<td class="num">' + esc(row.played) + "</td>" +
+        '<td class="num hide-sm">' + esc(row.wins) + "</td>" +
+        '<td class="num hide-sm">' + esc(row.draws) + "</td>" +
+        '<td class="num hide-sm">' + esc(row.losses) + "</td>" +
+        '<td class="num">' + esc(row.gd) + "</td>" +
+        '<td class="num">' + esc(row.points) + "</td></tr>";
+    }).join("");
+    return '<table><caption class="muted" style="text-align:left;padding:8px">Europa Conference League \u00b7 league phase</caption>' +
+      '<thead><tr><th class="num">Pos</th><th>Club</th><th class="num">P</th>' +
+      '<th class="num hide-sm">W</th><th class="num hide-sm">D</th><th class="num hide-sm">L</th>' +
+      '<th class="num">GD</th><th class="num">Pts</th></tr></thead><tbody>' + body + "</tbody></table>";
+  }
+
+  function confLegendHtml(rows) {
+    var seen = {};
+    var items = [];
+    rows.forEach(function (row) {
+      var zone = row.zone;
+      if (!zone || seen[zone]) return;
+      seen[zone] = true;
+      items.push('<span><span class="zone ' + zoneClass(zone) + '"></span>' + esc(zoneLabel(zone)) + "</span>");
+    });
+    return items.join("");
+  }
+
+  function roundWindowLabel(window) {
+    if (!window || !window.end) return "";
+    var fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric" });
+    return "by " + fmt.format(new Date(window.end));
+  }
+
+  function legRow(leg) {
+    var played = leg.state === "post" || leg.state === "in";
+    var score = played
+      ? (leg.home.score == null ? "\u2013" : leg.home.score) + "\u2013" + (leg.away.score == null ? "\u2013" : leg.away.score)
+      : timeLabel(leg.date);
+    var state = leg.state === "post" ? "FT" : leg.state === "in" ? leg.statusLabel : "";
+    return '<div class="leg"><span class="leg-date">' + esc(dateLabel(leg.date)) + "</span>" +
+      '<span class="leg-teams">' + crest(leg.home.logo) + "<span>" + esc(leg.home.name) + ' <strong class="score">' +
+      esc(score) + "</strong> " + esc(leg.away.name) + "</span>" + crest(leg.away.logo) + "</span>" +
+      (state ? '<span class="muted">' + esc(state) + "</span>" : "") + "</div>";
+  }
+
+  function roundHtml(round) {
+    var def = round.def;
+    var ties = round.ties;
+    var ours = ties.filter(function (tie) { return tie.hasUs; })[0];
+    var window = ties.length ? "" : roundWindowLabel(round.window);
+    var body;
+
+    if (ours) {
+      body = '<div class="tie">' + ours.legs.map(legRow).join("") +
+        (ours.note ? '<p class="muted">' + esc(ours.note) + "</p>" : "") + "</div>";
+    } else if (ties.length) {
+      body = '<p class="muted">Brighton are not in this round.</p>';
+    } else {
+      body = '<p class="muted">Not yet drawn.</p>';
+    }
+
+    var all = ties.length
+      ? '<details class="more" data-round="' + esc(def.slug) + '"' + (state.confOpen[def.slug] ? " open" : "") +
+        "><summary>" + (ties.length === 1 ? "The tie" : "All " + ties.length + " ties") + "</summary>" +
+        ties.map(function (tie) { return '<div class="tie">' + tie.legs.map(legRow).join("") + "</div>"; }).join("") + "</details>"
+      : "";
+
+    return '<section class="round"><div class="round-head"><span class="tag">' + esc(def.tag) + "</span><strong>" +
+      esc(def.label) + "</strong>" + (window ? '<span class="muted">' + esc(window) + "</span>" : "") + "</div>" +
+      body + all + "</section>";
+  }
+
+  function renderConference() {
+    var tableBox = document.getElementById("conf-table");
+    var legendBox = document.getElementById("conf-legend");
+    var knockBox = document.getElementById("conf-knockout");
+    if (!tableBox || !legendBox || !knockBox) return;
+
+    if (!state.conf) {
+      tableBox.innerHTML = '<div class="panel"><p class="muted">The Conference League table could not be loaded. Press Refresh to try again.</p></div>';
+      legendBox.innerHTML = "";
+      knockBox.innerHTML = '<p class="muted">The knockout rounds could not be loaded.</p>';
+      return;
+    }
+
+    tableBox.innerHTML = confTableHtml(state.conf.table);
+    legendBox.innerHTML = confLegendHtml(state.conf.table);
+    knockBox.innerHTML = state.conf.rounds.map(roundHtml).join("");
+  }
+
   function render() {
     var live = currentLive();
     var next = nextFixture();
@@ -870,6 +1169,7 @@
 
     var tableBox = document.getElementById("table");
     tableBox.innerHTML = tableHtml();
+    renderConference();
 
     setNote("Kick-off times are UK time. Live data from ESPN, updated " + timeLabel(new Date().toISOString()) +
       (live ? " \u00b7 this match refreshes every 30 seconds." : " \u00b7 refresh for the latest."));
@@ -880,6 +1180,10 @@
       '<section class="panel"><p><strong>Live scores could not be loaded.</strong></p>' +
       "<p class=\"muted\">Check your connection and press Refresh, or visit " +
       '<a href="https://www.espn.co.uk/football/team/fixtures/_/id/331/brighton-hove-albion">ESPN&rsquo;s Brighton page</a>.</p></section>';
+    document.getElementById("conf-table").innerHTML =
+      '<div class="panel"><p class="muted">The Conference League table could not be loaded.</p></div>';
+    document.getElementById("conf-legend").innerHTML = "";
+    document.getElementById("conf-knockout").innerHTML = '<p class="muted">The knockout rounds could not be loaded.</p>';
     setNote("Could not reach the football data service.");
   }
 
@@ -1065,6 +1369,14 @@
   document.getElementById("refresh").addEventListener("click", function () {
     load({ quiet: false });
   });
+
+  // Keep the knock-out "All ties" panels open across the 30-second re-render.
+  document.getElementById("conf-knockout").addEventListener("toggle", function (event) {
+    var node = event.target;
+    if (!node || String(node.tagName).toLowerCase() !== "details") return;
+    var slug = node.getAttribute("data-round");
+    if (slug) state.confOpen[slug] = node.open;
+  }, true);
 
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && Date.now() - state.loadedAt > 120000) load({ quiet: true });
