@@ -1,0 +1,112 @@
+/* Shared header and navigation layout for all pages.
+   Loaded after each page's own styles so these rules win. */
+
+header {
+  display: grid;
+  grid-template-columns: 72px 1fr 72px;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 22px;
+  border-bottom: 4px solid #0C4491;
+  background: #ffffff;
+}
+
+@media (min-width: 700px) {
+  header {
+    grid-template-columns: 120px 1fr 120px;
+  }
+}
+
+.logo,
+.flag {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.logo {
+  justify-content: flex-start;
+}
+
+.flag {
+  justify-content: flex-end;
+}
+
+header .logo img,
+header .flag img {
+  height: 72px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+@media (min-width: 700px) {
+  header .logo img,
+  header .flag img {
+    height: 100px;
+  }
+}
+
+.title-wrap {
+  text-align: center;
+  min-width: 0;
+}
+
+header .title,
+header .title-wrap .title {
+  font-size: clamp(18px, 3vw, 34px);
+  font-weight: 900;
+  color: #0C4491;
+  letter-spacing: 0.5px;
+  text-align: center;
+  line-height: 1.2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  padding: 8px 22px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+nav a {
+  margin: 0;
+  padding: 8px 0;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  color: #0C4491;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+nav a:hover,
+nav a[aria-current="page"] {
+  color: #EBAF24;
+}
+
+@media (max-width: 480px) {
+  header {
+    grid-template-columns: 56px 1fr 56px;
+    padding: 12px 14px;
+  }
+
+  header .logo img,
+  header .flag img {
+    height: 56px;
+  }
+
+  nav {
+    padding: 6px 14px;
+    gap: 2px 14px;
+  }
+}

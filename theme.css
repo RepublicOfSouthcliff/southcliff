@@ -11,6 +11,10 @@ html.dark header {
   border-bottom-color: #1e5bd7;
 }
 
+html.dark nav {
+  border-bottom-color: #333333;
+}
+
 html.dark .title,
 html.dark h1,
 html.dark h2,
