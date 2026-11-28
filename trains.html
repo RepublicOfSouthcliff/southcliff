@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live train departures - Republic of Southcliff</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #0b0c0c;
+      line-height: 1.5;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark { background: #0b0c0c; color: #ffffff; }
+    a { color: #0C4491; }
+    body.dark a { color: #7fb2ff; }
+    header {
+      display: grid;
+      grid-template-columns: 72px 1fr 72px;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 22px;
+      border-bottom: 4px solid #0C4491;
+    }
+    body.dark header { border-bottom-color: #1e5bd7; }
+    @media (min-width: 700px) {
+      header { grid-template-columns: 120px 1fr 120px; }
+    }
+    .logo img, .flag img { height: 72px; width: auto; display: block; }
+    @media (min-width: 700px) {
+      .logo img, .flag img { height: 100px; }
+    }
+    .flag { display: flex; justify-content: flex-end; }
+    .title-wrap { text-align: center; min-width: 0; }
+    .title {
+      font-size: clamp(18px, 3vw, 34px);
+      font-weight: 900;
+      color: #0C4491;
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+    body.dark .title { color: #7fb2ff; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      padding: 12px 22px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    body.dark nav { border-bottom-color: #333; }
+    nav a { color: #0C4491; text-decoration: none; font-weight: bold; }
+    body.dark nav a { color: #7fb2ff; }
+    nav a:hover, nav a[aria-current="page"] { color: #EBAF24; }
+    main { max-width: 900px; margin: 32px auto; padding: 0 20px; }
+    h1, h2 { color: #0C4491; }
+    body.dark h1, body.dark h2 { color: #7fb2ff; }
+    h2 { margin-top: 32px; }
+    .kicker {
+      margin: 0;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #666;
+    }
+    body.dark .kicker { color: #aaa; }
+    .head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .head-row h1 { margin: 4px 0 0; }
+    button { font: inherit; cursor: pointer; }
+    .primary {
+      background: #0C4491;
+      color: #ffffff;
+      border: 0;
+      border-radius: 4px;
+      padding: 10px 18px;
+      font-weight: bold;
+    }
+    .primary:hover { background: #EBAF24; color: #0b0c0c; }
+    .note { font-size: 13px; color: #555; }
+    body.dark .note { color: #aaa; }
+    .board-panel {
+      background: #f3f2f1;
+      border-left: 4px solid #EBAF24;
+      padding: 14px;
+      margin-top: 16px;
+    }
+    body.dark .board-panel { background: #1a1a1a; }
+    .field { display: block; margin-top: 10px; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    body.dark .field-label { color: #aaa; }
+    input[type="text"] {
+      font: inherit;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      background: #ffffff;
+      color: inherit;
+    }
+    body.dark input[type="text"] { background: #111111; border-color: #444444; }
+    .search { position: relative; }
+    .results {
+      position: absolute;
+      z-index: 20;
+      left: 0;
+      right: 0;
+      top: 100%;
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      max-height: 280px;
+      overflow: auto;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+    body.dark .results { background: #1a1a1a; border-color: #333333; }
+    .results li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid #eeeeee;
+    }
+    body.dark .results li { border-bottom-color: #2a2a2a; }
+    .results li:last-child { border-bottom: 0; }
+    .results li:hover, .results li[aria-selected="true"] { background: #eef2ff; }
+    body.dark .results li:hover, body.dark .results li[aria-selected="true"] { background: #222222; }
+    .results .crs { color: #666; font-size: 12px; font-weight: bold; letter-spacing: 0.06em; }
+    body.dark .results .crs { color: #aaa; }
+    .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .quick button {
+      background: transparent;
+      border: 1px solid #bbb;
+      border-radius: 14px;
+      padding: 4px 12px;
+      font-size: 13px;
+      color: #0C4491;
+    }
+    body.dark .quick button { border-color: #444444; color: #7fb2ff; }
+    .quick button:hover { background: #EBAF24; border-color: #EBAF24; color: #0b0c0c; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      margin-top: 14px;
+    }
+    .seg { display: inline-flex; border: 1px solid #bbb; border-radius: 4px; overflow: hidden; }
+    body.dark .seg { border-color: #444444; }
+    .seg button {
+      background: transparent;
+      border: 0;
+      padding: 8px 14px;
+      font-weight: bold;
+      color: #0C4491;
+    }
+    body.dark .seg button { color: #7fb2ff; }
+    .seg button[aria-pressed="true"] { background: #0C4491; color: #ffffff; }
+    body.dark .seg button[aria-pressed="true"] { background: #7fb2ff; color: #0b0c0c; }
+    .toolbar label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #eef2ff;
+      border: 1px solid #c9d6f5;
+      border-radius: 14px;
+      padding: 3px 6px 3px 12px;
+      font-size: 13px;
+    }
+    body.dark .chip { background: #14213a; border-color: #2c3c5c; }
+    .chip button {
+      background: transparent;
+      border: 0;
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 6px;
+      color: #0C4491;
+    }
+    body.dark .chip button { color: #7fb2ff; }
+    .board {
+      list-style: none;
+      margin: 16px 0 0;
+      padding: 0;
+      border-left: 4px solid #EBAF24;
+    }
+    .svc { background: #f3f2f1; border-bottom: 1px solid #e0e0e0; padding: 10px 12px; }
+    body.dark .svc { background: #1a1a1a; border-bottom-color: #333333; }
+    .svc-main { display: flex; align-items: flex-start; gap: 12px; }
+    .svc-when { flex: none; width: 62px; display: flex; flex-direction: column; }
+    .std { font-size: 20px; font-weight: 900; color: #0C4491; line-height: 1.15; }
+    body.dark .std { color: #7fb2ff; }
+    .etd { font-size: 12px; font-weight: bold; }
+    .etd[data-state="ontime"] { color: #1a7f37; }
+    .etd[data-state="late"], .etd[data-state="early"] { color: #b26a00; }
+    .etd[data-state="cancelled"] { color: #c62828; }
+    .etd[data-state="unknown"] { color: #666; }
+    body.dark .etd[data-state="ontime"] { color: #6fd08c; }
+    body.dark .etd[data-state="late"], body.dark .etd[data-state="early"] { color: #f0b429; }
+    body.dark .etd[data-state="cancelled"] { color: #ff8080; }
+    body.dark .etd[data-state="unknown"] { color: #aaa; }
+    .svc-dest { flex: 1; min-width: 0; }
+    .svc-dest strong { font-size: 16px; }
+    .svc-meta { display: block; font-size: 12px; color: #666; overflow-wrap: anywhere; }
+    body.dark .svc-meta { color: #aaa; }
+    .svc-plat { flex: none; min-width: 44px; text-align: center; }
+    .plat { display: block; font-size: 18px; font-weight: 900; }
+    .svc-plat small { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; }
+    body.dark .svc-plat small { color: #aaa; }
+    .svc.cancelled .svc-dest strong { text-decoration: line-through; }
+    .svc.cancelled { opacity: 0.85; }
+    .calls { margin: 8px 0 0; font-size: 13px; color: #555; }
+    body.dark .calls { color: #bbbbbb; }
+    .calls-label {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 2px;
+    }
+    body.dark .calls-label { color: #aaa; }
+    .calls ol {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 10px;
+      margin: 0;
+      padding: 0;
+    }
+    .calls li { white-space: nowrap; }
+    .calls li + li::before { content: "\00b7"; color: #999; margin-right: 8px; }
+    .calls .t { color: #666; }
+    body.dark .calls .t { color: #aaa; }
+    .calls-more { margin-top: 6px; }
+    .calls-more summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      color: #0C4491;
+      user-select: none;
+    }
+    body.dark .calls-more summary { color: #7fb2ff; }
+    .calls-more summary:hover { color: #EBAF24; }
+    .calls-more ol { list-style: none; margin: 6px 0 0; padding: 0; font-size: 13px; }
+    .calls-more li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 3px 0;
+      border-bottom: 1px dotted #dddddd;
+    }
+    body.dark .calls-more li { border-bottom-color: #333333; }
+    .calls-more li:last-child { border-bottom: 0; }
+    .calls-more .t { color: #666; }
+    body.dark .calls-more .t { color: #aaa; }
+    .board-empty { padding: 18px 4px; }
+    .board-error { border-left-color: #c62828; }
+    .more-row { margin-top: 12px; display: flex; justify-content: center; }
+    .more-row button {
+      background: #f3f2f1;
+      border: 1px solid #bbb;
+      border-radius: 4px;
+      padding: 10px 18px;
+      font-weight: bold;
+      color: #0C4491;
+    }
+    body.dark .more-row button { background: #1a1a1a; border-color: #444444; color: #7fb2ff; }
+    footer {
+      margin-top: 48px;
+      padding: 20px;
+      border-top: 1px solid #e0e0e0;
+      text-align: center;
+      font-size: 13px;
+      color: #0C4491;
+    }
+    body.dark footer { border-top-color: #333333; color: #aaa; }
+  </style>
+
+  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="site.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <a href="index.html"><img src="coat-of-arms.png" alt="Coat of Arms of Southcliff"></a>
+  </div>
+  <div class="title-wrap">
+    <div class="title">Southcliff Railways</div>
+  </div>
+  <div class="flag"><img src="flag.png" alt="Flag of Southcliff"></div>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="government.html">Government</a>
+  <a href="constitution.html">Constitution</a>
+  <a href="citizenship.html">Citizenship</a>
+  <a href="announcements.html">Announcements</a>
+  <a href="anthem.html">National Anthem</a>
+  <a href="albion.html">Albion</a>
+  <a href="trains.html" aria-current="page">Trains</a>
+</nav>
+
+<main>
+  <div class="head-row">
+    <div>
+      <p class="kicker">National Rail live board</p>
+      <h1 id="board-title">Departures</h1>
+    </div>
+    <button type="button" class="primary" id="refresh">Refresh</button>
+  </div>
+
+  <p class="note" id="updated">Live departure boards for every station in Great Britain.</p>
+
+  <section class="board-panel" aria-label="Choose a station">
+    <label class="field search" for="station-input">
+      <span class="field-label">Station</span>
+      <input id="station-input" type="text" autocomplete="off" spellcheck="false" role="combobox"
+             aria-expanded="false" aria-controls="station-results" aria-autocomplete="list"
+             placeholder="Station name or three-letter code">
+    </label>
+    <ul id="station-results" class="results" role="listbox" aria-label="Station matches" hidden></ul>
+
+    <label class="field search" for="calling-input">
+      <span class="field-label">Calling at (optional)</span>
+      <div class="chip" id="calling-chip" hidden>
+        <span id="calling-chip-name"></span>
+        <button type="button" id="clear-calling" aria-label="Clear the calling at filter">&times;</button>
+      </div>
+      <input id="calling-input" type="text" autocomplete="off" spellcheck="false" role="combobox"
+             aria-expanded="false" aria-controls="calling-results" aria-autocomplete="list"
+             placeholder="Only trains that call at this station">
+    </label>
+    <ul id="calling-results" class="results" role="listbox" aria-label="Station matches" hidden></ul>
+
+    <div class="quick" id="quick"></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Detail level">
+      <button type="button" id="mode-standard" aria-pressed="false">Standard</button>
+      <button type="button" id="mode-detailed" aria-pressed="true">Detailed</button>
+    </div>
+    <span class="note" id="count"></span>
+  </div>
+
+  <ol class="board" id="board" aria-live="polite"></ol>
+  <div class="more-row"><button type="button" id="more" hidden>Show more departures</button></div>
+
+  <p class="note">
+    Departure times, platforms, operators and calling points come from National Rail&rsquo;s Darwin feed,
+    served by traini.ac. The board refreshes every minute. Trains are shown from now onwards, in UK time.
+  </p>
+</main>
+
+<footer>&copy; Republic of Southcliff. All rights reserved.</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var API = "https://api.traini.ac/v1";
+  var DEFAULT_STATION = "BTN";
+  var PAGE = 20;
+  var REFRESH_MS = 60000;
+  var QUICK = [
+    { crs: "BTN", name: "Brighton" },
+    { crs: "HOV", name: "Hove" },
+    { crs: "LWS", name: "Lewes" },
+    { crs: "GTW", name: "Gatwick Airport" },
+    { crs: "VIC", name: "London Victoria" },
+    { crs: "LBG", name: "London Bridge" },
+    { crs: "PAD", name: "London Paddington" }
+  ];
+
+  var state = {
+    station: DEFAULT_STATION,
+    stationName: "",
+    callingAt: "",
+    callingName: "",
+    detail: true,
+    limit: PAGE,
+    services: [],
+    fetchedAt: 0,
+    loading: false,
+    error: ""
+  };
+
+  var board = document.getElementById("board");
+  var titleEl = document.getElementById("board-title");
+  var noteEl = document.getElementById("updated");
+  var countEl = document.getElementById("count");
+  var stationInput = document.getElementById("station-input");
+  var callingInput = document.getElementById("calling-input");
+  var callingChip = document.getElementById("calling-chip");
+  var callingChipName = document.getElementById("calling-chip-name");
+  var clearCalling = document.getElementById("clear-calling");
+  var moreButton = document.getElementById("more");
+  var modeStandard = document.getElementById("mode-standard");
+  var modeDetailed = document.getElementById("mode-detailed");
+
+  /* ---------- helpers ---------- */
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      if (c === "&") return "&amp;";
+      if (c === "<") return "&lt;";
+      if (c === ">") return "&gt;";
+      if (c === '"') return "&quot;";
+      return "&#39;";
+    });
+  }
+
+  function ukTime(iso) {
+    if (!iso) return "";
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).format(new Date(iso));
+  }
+
+  function clockLabel() {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    }).format(new Date());
+  }
+
+  function get(url) {
+    return fetch(url, { cache: "no-store" }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        if (data && data.type === "error") {
+          throw new Error((data.error && data.error.message) || "Request failed");
+        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        if (!data || data.type !== "ok") throw new Error("Unexpected response");
+        return data;
+      });
+    });
+  }
+
+  /* ---------- station search ---------- */
+
+  function attachSearch(input, list, pick) {
+    var timer = null;
+    var items = [];
+    var active = -1;
+    var controller = null;
+
+    function close() {
+      list.hidden = true;
+      list.innerHTML = "";
+      input.setAttribute("aria-expanded", "false");
+      items = [];
+      active = -1;
+    }
+
+    function highlight() {
+      Array.prototype.forEach.call(list.children, function (node, index) {
+        node.setAttribute("aria-selected", index === active ? "true" : "false");
+      });
+    }
+
+    function choose(index) {
+      var item = items[index];
+      if (!item) return;
+      close();
+      pick(item);
+    }
+
+    function show(matches) {
+      items = matches.filter(function (match) {
+        return match && match.type === "station" && match.crs;
+      }).slice(0, 8);
+      active = -1;
+      if (!items.length) { close(); return; }
+      list.innerHTML = items.map(function (match, index) {
+        return '<li role="option" aria-selected="false" data-i="' + index + '">' +
+          "<span>" + esc(match.name) + '</span><span class="crs">' + esc(match.crs || "") + "</span></li>";
+      }).join("");
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+
+    input.addEventListener("input", function () {
+      var query = input.value.trim();
+      clearTimeout(timer);
+      if (query.length < 2) { close(); return; }
+      timer = setTimeout(function () {
+        if (controller) controller.abort();
+        controller = new AbortController();
+        fetch(API + "/stations?q=" + encodeURIComponent(query), { signal: controller.signal, cache: "no-store" })
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (!data || data.type !== "ok") return;
+            show((data.data && data.data.matches) || []);
+          })
+          .catch(function () {});
+      }, 220);
+    });
+
+    input.addEventListener("keydown", function (event) {
+      if (list.hidden) {
+        if (event.key === "Enter" && input.value.trim()) {
+          event.preventDefault();
+          pick({ name: input.value.trim(), crs: "" });
+        }
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        var step = event.key === "ArrowDown" ? 1 : -1;
+        active = (active + step + items.length) % items.length;
+        highlight();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        choose(active >= 0 ? active : 0);
+      } else if (event.key === "Escape") {
+        close();
+      }
+    });
+
+    list.addEventListener("mousedown", function (event) {
+      var node = event.target.closest("li");
+      if (!node) return;
+      event.preventDefault();
+      choose(Number(node.getAttribute("data-i")));
+    });
+
+    input.addEventListener("blur", function () { setTimeout(close, 160); });
+  }
+
+  /* ---------- URL state ---------- */
+
+  function syncUrl() {
+    var params = new URLSearchParams();
+    params.set("station", state.station);
+    if (state.callingAt) params.set("calling_at", state.callingAt);
+    if (state.detail) params.set("detail", "1");
+    history.replaceState(null, "", location.pathname + "?" + params.toString());
+  }
+
+  function readUrl() {
+    var params = new URLSearchParams(location.search);
+    var station = (params.get("station") || "").trim();
+    if (station) state.station = station;
+    state.callingAt = (params.get("calling_at") || "").trim();
+    state.detail = params.get("detail") === "1";
+    applyDetail();
+    if (state.callingAt) {
+      callingInput.value = state.callingAt.toUpperCase();
+      state.callingName = callingInput.value;
+      showCallingChip();
+    }
+  }
+
+  function showCallingChip() {
+    callingChipName.textContent = "Calling at " + (state.callingName || state.callingAt);
+    callingChip.hidden = false;
+    callingInput.hidden = true;
+  }
+
+  function hideCallingChip() {
+    callingChip.hidden = true;
+    callingInput.hidden = false;
+    callingInput.value = "";
+  }
+
+  /* ---------- board ---------- */
+
+  function estimateInfo(service) {
+    var departs = service.departs || {};
+    var estimate = departs.estimate || {};
+    if (estimate.type === "cancelled") return { state: "cancelled", text: "Cancelled" };
+    if (!estimate.at) return { state: "unknown", text: "" };
+    var delay = typeof departs.delay_minutes === "number" ? departs.delay_minutes : 0;
+    if (delay > 0) return { state: "late", text: "Exp " + ukTime(estimate.at) + " (+" + delay + ")" };
+    if (delay < 0) return { state: "early", text: "Exp " + ukTime(estimate.at) + " (" + delay + ")" };
+    if (estimate.type === "actual") return { state: "ontime", text: ukTime(estimate.at) };
+    return { state: "ontime", text: "On time" };
+  }
+
+  function platformLabel(service) {
+    var platform = service.platform || {};
+    return platform.type === "known" && platform.number ? platform.number : "\u2013";
+  }
+
+  function callsInline(points) {
+    return '<ol>' + points.map(function (point) {
+      var station = point.station || {};
+      var time = point.time || {};
+      return "<li>" + esc(station.name) + ' <span class="t">' + ukTime(time.scheduled) + "</span></li>";
+    }).join("") + "</ol>";
+  }
+
+  function callsExpanded(points) {
+    return "<ol>" + points.map(function (point) {
+      var station = point.station || {};
+      var time = point.time || {};
+      var estimate = time.estimate || {};
+      var when = ukTime(time.scheduled);
+      if (estimate.at && ukTime(estimate.at) !== when) when += " \u2192 " + ukTime(estimate.at);
+      var platform = point.platform && point.platform.number ? "Plat " + point.platform.number : "";
+      return "<li><span>" + esc(station.name) + '</span><span class="t">' + esc(platform ? platform + " \u00b7 " + when : when) + "</span></li>";
+    }).join("") + "</ol>";
+  }
+
+  function serviceHtml(service) {
+    var estimate = estimateInfo(service);
+    var calls = service.calling_points || [];
+    var destination = service.destination || {};
+    var origin = service.origin || {};
+    var train = service.train || {};
+    var operator = train.operator && train.operator.name ? train.operator.name : "";
+    var cancelled = estimate.state === "cancelled";
+
+    var meta = [operator, train.headcode].filter(Boolean).join(" \u00b7 ");
+    if (state.detail && origin.name && origin.name !== destination.name) {
+      meta += (meta ? " \u00b7 " : "") + "from " + esc(origin.name);
+    }
+    if (service.via && service.via.length) {
+      meta += (meta ? " \u00b7 " : "") + "via " + esc(service.via.map(function (via) { return via.name; }).join(", "));
+    }
+
+    var callsHtml = "";
+    if (calls.length) {
+      callsHtml = state.detail
+        ? '<div class="calls"><span class="calls-label">Calling at</span>' + callsInline(calls) + "</div>"
+        : '<details class="calls-more"><summary>Calling points (' + calls.length + ")</summary>" +
+          callsExpanded(calls) + "</details>";
+    }
+
+    return '<li class="svc' + (cancelled ? " cancelled" : "") + '">' +
+      '<div class="svc-main">' +
+        '<div class="svc-when"><span class="std">' + esc(ukTime((service.departs || {}).scheduled)) + "</span>" +
+        (estimate.text ? '<span class="etd" data-state="' + estimate.state + '">' + esc(estimate.text) + "</span>" : "") +
+        "</div>" +
+        '<div class="svc-dest"><strong>' + esc(destination.name || "Unknown destination") + "</strong>" +
+        (meta ? '<span class="svc-meta">' + meta + "</span>" : "") + "</div>" +
+        '<div class="svc-plat"><span class="plat">' + esc(platformLabel(service)) + "</span><small>Plat</small></div>" +
+      "</div>" + callsHtml + "</li>";
+  }
+
+  function render() {
+    titleEl.textContent = (state.stationName ? state.stationName + " departures" : "Departures");
+    document.title = (state.stationName || "Live train departures") + " - Republic of Southcliff";
+    stationInput.value = state.stationName || "";
+
+    if (state.error) {
+      board.className = "board board-error";
+      board.innerHTML = '<li class="svc board-empty"><strong>Departures could not be loaded.</strong>' +
+        '<span class="svc-meta">' + esc(state.error) + ". Try Refresh, or choose another station.</span></li>";
+      noteEl.textContent = "Could not reach the live departure service.";
+      countEl.textContent = "";
+      moreButton.hidden = true;
+      return;
+    }
+
+    board.className = "board";
+
+    if (!state.services.length) {
+      board.innerHTML = '<li class="svc board-empty"><strong>No departures found.</strong>' +
+        '<span class="svc-meta">Nothing is scheduled from here in the next few hours' +
+        (state.callingAt ? " that calls at " + esc(state.callingName || state.callingAt) : "") +
+        ". Try Refresh or widen the search.</span></li>";
+    } else {
+      board.innerHTML = state.services.map(serviceHtml).join("");
+    }
+
+    var updated = state.fetchedAt
+      ? new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(new Date(state.fetchedAt))
+      : "";
+    noteEl.textContent = "Live from National Rail" + (updated ? " \u00b7 updated " + updated : "") +
+      " \u00b7 refreshes every minute" + (state.callingAt ? " \u00b7 calling at " + (state.callingName || state.callingAt) : "");
+    countEl.textContent = state.services.length + (state.services.length === 1 ? " departure" : " departures") + " shown";
+    moreButton.hidden = state.services.length < state.limit;
+  }
+
+  function load(options) {
+    if (state.loading) return;
+    state.loading = true;
+    var quiet = options && options.quiet;
+    if (!quiet) noteEl.textContent = "Loading departures\u2026";
+    board.setAttribute("aria-busy", "true");
+
+    var url = API + "/departures/" + encodeURIComponent(state.station) + "?limit=" + state.limit;
+    if (state.callingAt) url += "&calling_at=" + encodeURIComponent(state.callingAt);
+
+    get(url).then(function (data) {
+      state.services = (data.data || []).filter(function (service) { return service && service.train; });
+      var resolution = (data.request && data.request.station && data.request.station.resolution) || {};
+      if (resolution.name) state.stationName = resolution.name;
+      if (!state.stationName) state.stationName = state.station;
+      state.fetchedAt = Date.now();
+      state.error = "";
+    }).catch(function (error) {
+      state.error = error && error.message ? error.message : "Unknown error";
+    }).then(function () {
+      state.loading = false;
+      board.removeAttribute("aria-busy");
+      render();
+    });
+  }
+
+  /* ---------- detail switch ---------- */
+
+  function applyDetail() {
+    modeStandard.setAttribute("aria-pressed", state.detail ? "false" : "true");
+    modeDetailed.setAttribute("aria-pressed", state.detail ? "true" : "false");
+  }
+
+  /* ---------- wiring ---------- */
+
+  attachSearch(stationInput, document.getElementById("station-results"), function (match) {
+    var value = match.crs || match.name;
+    if (!value) return;
+    state.station = value;
+    state.stationName = match.name || value;
+    state.limit = PAGE;
+    state.error = "";
+    syncUrl();
+    load();
+  });
+
+  attachSearch(callingInput, document.getElementById("calling-results"), function (match) {
+    var value = match.crs || match.name;
+    if (!value) return;
+    state.callingAt = value;
+    state.callingName = match.name || value;
+    state.limit = PAGE;
+    showCallingChip();
+    syncUrl();
+    load();
+  });
+
+  clearCalling.addEventListener("click", function () {
+    state.callingAt = "";
+    state.callingName = "";
+    state.limit = PAGE;
+    hideCallingChip();
+    syncUrl();
+    load();
+  });
+
+  document.getElementById("quick").innerHTML = QUICK.map(function (station) {
+    return '<button type="button" data-crs="' + esc(station.crs) + '" data-name="' + esc(station.name) + '">' + esc(station.name) + "</button>";
+  }).join("");
+
+  document.getElementById("quick").addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-crs]");
+    if (!button) return;
+    state.station = button.getAttribute("data-crs");
+    state.stationName = button.getAttribute("data-name");
+    state.limit = PAGE;
+    state.error = "";
+    syncUrl();
+    load();
+  });
+
+  modeStandard.addEventListener("click", function () {
+    state.detail = false;
+    applyDetail();
+    syncUrl();
+    render();
+  });
+
+  modeDetailed.addEventListener("click", function () {
+    state.detail = true;
+    applyDetail();
+    syncUrl();
+    render();
+  });
+
+  document.getElementById("refresh").addEventListener("click", function () {
+    load({ quiet: false });
+  });
+
+  moreButton.addEventListener("click", function () {
+    state.limit += PAGE;
+    load({ quiet: false });
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && Date.now() - state.fetchedAt > 120000) load({ quiet: true });
+  });
+
+  setInterval(function () {
+    if (!document.hidden) load({ quiet: true });
+  }, REFRESH_MS);
+
+  readUrl();
+  syncUrl();
+  load();
+})();
+</script>
+</body>
+</html>
