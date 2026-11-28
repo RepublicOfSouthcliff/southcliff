@@ -94,6 +94,12 @@ nav a[aria-current="page"] {
   color: #EBAF24;
 }
 
+/* Same heading scale on every page */
+main h1 {
+  font-size: 32px;
+  line-height: 1.25;
+}
+
 @media (max-width: 480px) {
   header {
     grid-template-columns: 56px 1fr 56px;
