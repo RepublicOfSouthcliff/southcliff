@@ -76,6 +76,20 @@
       flex-wrap: wrap;
     }
     .head-row h1 { margin: 4px 0 0; }
+    .club-links { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 0; }
+    .club-links a {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      background: #f3f2f1;
+      color: #0C4491;
+      font-weight: bold;
+      text-decoration: none;
+    }
+    body.dark .club-links a { background: #1a1a1a; color: #7fb2ff; }
+    .club-links a:hover { background: #EBAF24; color: #0b0c0c; }
     .panel { background: #f3f2f1; padding: 16px; border-left: 4px solid #EBAF24; margin-top: 16px; }
     body.dark .panel { background: #1a1a1a; }
     .panel.live { border-left-color: #0C4491; }
@@ -277,6 +291,11 @@
   </div>
 
   <p class="note" id="updated">Kick-off times are UK time. Live matches update automatically.</p>
+
+  <p class="club-links">
+    <a href="https://www.brightonandhovealbion.com/" target="_blank" rel="noopener">Albion website</a>
+    <a href="https://shop.brightonandhovealbion.com/" target="_blank" rel="noopener">Albion store</a>
+  </p>
 
   <div id="hero" aria-live="polite">
     <div class="panel"><p>Loading the Albion&rsquo;s fixtures&hellip;</p></div>
