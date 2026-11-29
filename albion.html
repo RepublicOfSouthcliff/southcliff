@@ -251,6 +251,15 @@
       color: #0C4491;
     }
     body.dark footer { border-top-color: #333; color: #aaa; }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .footer-inner p { margin: 0; }
+    .footer-inner iframe { border: 0; display: block; }
     .note { font-size: 13px; color: #555; }
     body.dark .note { color: #aaa; }
   </style>
@@ -339,7 +348,12 @@
   </noscript>
 </main>
 
-<footer>&copy; Republic of Southcliff. All rights reserved.</footer>
+<footer>
+  <div class="footer-inner">
+    <p>&copy; Republic of Southcliff. All rights reserved.</p>
+    <iframe width="110" height="200" src="https://www.myinstants.com/instant/52-bomboclat-chicken-nugget-75193/embed/" frameborder="0" scrolling="no" title="Soundboard"></iframe>
+  </div>
+</footer>
 
 <script>
 (function () {
