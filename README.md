@@ -66,9 +66,19 @@ closing the other routes. They are real JPEGs (`cj-tribe.jpg`,
 `rachael-tribe.jpg`); the original uploads were a HEIF file and a JPEG misnamed
 as `.png`, which Chrome and Firefox cannot render.
 
-No web page can prevent a screenshot — the operating system takes it, not the
-browser. The CSS background approach stops casual saving, not a determined
-capture.
+No web page can prevent a screenshot: the operating system takes it, not the
+browser, and iOS gives no signal that it happened. What is in place instead:
+
+- A tiled `SOUTHCLIFF` watermark burned over each portrait as a CSS `::after`
+  layer, so a capture is a marked copy rather than a clean one.
+- `@media print` hides the portraits, so printing or "save as PDF" produces no
+  portrait at all.
+- The portraits blur while the page is unfocused or in the background, which
+  catches capture tools that take focus (Snipping Tool, screenshot utilities)
+  and app switching on a phone.
+
+A phone screenshot taken while the page is in front still succeeds. Nothing on
+the web changes that.
 
 ## Publishing
 

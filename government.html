@@ -113,6 +113,53 @@
 
       user-select: none;
 
+      position: relative;
+
+      overflow: hidden;
+
+    }
+
+    /* A web page cannot stop a screenshot, so a capture is made to carry a
+       visible SOUTHCLIFF mark rather than being a clean copy of the portrait. */
+    .portrait::after {
+
+      content: "";
+
+      position: absolute;
+
+      inset: 0;
+
+      pointer-events: none;
+
+      opacity: 0.55;
+
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='128'%20height='96'%3E%3Cdefs%3E%3Cpattern%20id='w'%20width='128'%20height='32'%20patternUnits='userSpaceOnUse'%20patternTransform='rotate(-24)'%3E%3Ctext%20x='0'%20y='22'%20font-family='Arial,%20Helvetica,%20sans-serif'%20font-size='11'%20font-weight='bold'%20letter-spacing='1.5'%20fill='%23ffffff'%20fill-opacity='0.72'%20stroke='%23000000'%20stroke-opacity='0.22'%20stroke-width='0.7'%3ESOUTHCLIFF%3C/text%3E%3C/pattern%3E%3C/defs%3E%3Crect%20width='128'%20height='96'%20fill='url(%23w)'/%3E%3C/svg%3E");
+
+    }
+
+    /* Portraits are withheld from printing and from "save as PDF". */
+    @media print {
+
+      .portrait {
+
+        display: none;
+
+      }
+
+    }
+
+    /* Blurred whenever the page is not in front, which covers capture tools
+       that take focus such as Snipping Tool, and app switching on a phone. */
+    body.away .portrait {
+
+      filter: blur(16px);
+
+    }
+
+    body.away .portrait::after {
+
+      opacity: 0.95;
+
     }
 
     .portrait-pm {
@@ -365,6 +412,25 @@
   Array.prototype.forEach.call(document.querySelectorAll(".portrait"), function (node) {
     node.addEventListener("contextmenu", stop);
     node.addEventListener("dragstart", stop);
+  });
+
+  /* A screenshot cannot be blocked from a web page. What can be done is keeping
+     the portraits blurred whenever the page is not in front, so a capture tool
+     that takes focus records a blurred frame, and printing records none. */
+  function hide() {
+    document.body.classList.add("away");
+  }
+
+  function show() {
+    document.body.classList.remove("away");
+  }
+
+  window.addEventListener("blur", hide);
+  window.addEventListener("focus", show);
+  window.addEventListener("beforeprint", hide);
+  window.addEventListener("afterprint", show);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) hide(); else show();
   });
 })();
 </script>
