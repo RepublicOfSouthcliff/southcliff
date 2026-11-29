@@ -40,9 +40,10 @@ by the browser:
 
 - **Announcements** — Firebase Realtime Database
   (`southcliff-3352b-default-rtdb.europe-west1.firebasedatabase.app`). Read by
-  `announcements.html`, written by `admin.html`. Access to writing depends
-  entirely on that database's security rules; the access code in `admin.html` is
-  only a convenience, not a security boundary.
+  `announcements.html`, written by `admin.html` after signing in with Firebase
+  Authentication (email and password). Anyone may read; only a signed-in account
+  may write, and that is enforced by the rules in `database.rules.json`, not by
+  the page.
 - **Albion** — ESPN's public soccer API (fixtures, results, live scores,
   Premier League and Conference League tables).
 - **Trains** — `api.traini.ac`.
@@ -88,6 +89,27 @@ The portraits are public again: the access-code gate was removed as more
 fuss than it was worth. What remains is the saving and copying protection
 described above, which stops a hold-to-save and marks every screenshot, but
 does not stop one.
+
+## Announcements security
+
+Posting requires signing in at `admin.html` with a Firebase Authentication
+account. Three things in the Firebase console make that real, and all three are
+required:
+
+1. **Rules** — paste `database.rules.json` into Realtime Database → Rules. Public
+   reads stay open; writes require a signed-in user.
+2. **Email/Password sign-in** — enable it under Authentication → Sign-in method.
+3. **Disable sign-up** — Authentication → Settings → User actions → uncheck
+   "Enable create (sign-up)". Without this, `auth != null` means nothing:
+   Firebase's public API key lets anyone register an account and then post.
+
+Create your own admin user under Authentication → Users → Add user. Never commit
+a password, and never share the account: it is the only thing that can edit the
+site's official record.
+
+`admin.html` carries the project's **web API key** in `firebaseConfig`. That key
+is a public identifier, not a secret — it is designed to sit in page code, and
+security comes from the rules and the password, not from hiding it.
 
 ## Publishing
 

@@ -129,17 +129,21 @@
 <main>
 
   <section class="card" id="gate">
-    <h2>Restricted page</h2>
-    <p class="note">Enter the access code to manage announcements.</p>
-    <form id="gateForm" autocomplete="off">
-      <label for="code">Access code</label>
-      <input type="password" id="code" name="code" inputmode="numeric" autocomplete="off" required>
-      <button type="submit">Unlock</button>
+    <h2>Government sign-in</h2>
+    <p class="note">Announcements can only be posted from a signed-in government account.</p>
+    <form id="gateForm" autocomplete="on">
+      <label for="email">Email address</label>
+      <input type="email" id="email" name="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
     </form>
     <p class="note" id="gateMsg" role="status" aria-live="polite"></p>
   </section>
 
   <section id="panel" hidden>
+    <p class="note" id="whoami" role="status" aria-live="polite"></p>
+
     <label for="title">Announcement Title</label>
     <input type="text" id="title" maxlength="120">
 
@@ -147,7 +151,7 @@
     <textarea id="body" maxlength="2000"></textarea>
 
     <button type="button" id="post">Post Announcement</button>
-    <button type="button" id="lock" class="secondary">Lock</button>
+    <button type="button" id="lock" class="secondary">Sign out</button>
 
     <p class="note" id="status" role="status" aria-live="polite">
       Date is automatically generated. Posts go live instantly.
@@ -158,83 +162,91 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 (function () {
   "use strict";
 
-  /* Only the SHA-256 hash of the access code is stored here, never the code itself. */
-  var CODE_HASH = "d48848a26d0b778bc3b5e07affa74565dee37fc4abbb78e8c611a4f73fa9721c";
-  var UNLOCK_KEY = "southcliff-admin-unlocked";
+  /* Announcements are writable only by a signed-in government account, and the
+     database rules enforce that. This page is the convenience, not the gate. */
+  var firebaseConfig = {
+    apiKey: "AIzaSyDIHAKc3NGLUeusZ53c3noPM9mpnqUnCvk",
+    authDomain: "southcliff-3352b.firebaseapp.com",
+    databaseURL: "https://southcliff-3352b-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "southcliff-3352b"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  var auth = firebase.auth();
+  var db = firebase.database();
 
   var gate = document.getElementById("gate");
   var gateForm = document.getElementById("gateForm");
   var gateMsg = document.getElementById("gateMsg");
   var panel = document.getElementById("panel");
-  var codeInput = document.getElementById("code");
+  var emailInput = document.getElementById("email");
+  var passwordInput = document.getElementById("password");
+  var whoami = document.getElementById("whoami");
 
-  function toHex(buffer) {
-    var bytes = new Uint8Array(buffer);
-    var out = "";
-    for (var i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, "0");
-    return out;
-  }
-
-  function digest(text) {
-    if (!window.crypto || !window.crypto.subtle) {
-      return Promise.reject(new Error("This browser cannot verify the code over an insecure connection. Open the page over HTTPS."));
-    }
-    return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  }
-
-  function showPanel() {
+  function showPanel(user) {
     gate.hidden = true;
     panel.hidden = false;
+    whoami.textContent = "Signed in as " + user.email + ".";
     document.getElementById("title").focus();
   }
 
-  function lock() {
-    sessionStorage.removeItem(UNLOCK_KEY);
+  function showGate(message) {
     panel.hidden = true;
     gate.hidden = false;
-    codeInput.value = "";
     gateMsg.className = "note";
-    gateMsg.textContent = "Locked.";
-    codeInput.focus();
+    gateMsg.textContent = message || "";
   }
+
+  function describe(error) {
+    var code = (error && error.code) || "";
+    if (code === "auth/invalid-email") return "That email address is not valid.";
+    if (code === "auth/user-not-found" || code === "auth/wrong-password" ||
+        code === "auth/invalid-credential" || code === "auth/invalid-login-credentials") {
+      return "That email and password do not match an account.";
+    }
+    if (code === "auth/too-many-requests") return "Too many attempts. Try again in a little while.";
+    if (code === "auth/invalid-api-key" || code === "auth/api-key-not-valid") {
+      return "This page is missing the Firebase web API key. Add it to firebaseConfig in admin.html.";
+    }
+    if (code === "auth/unauthorized-domain") {
+      return "This address is not authorised for sign-in. Add it under Firebase, Authentication, Settings, Authorised domains.";
+    }
+    if (code === "auth/network-request-failed") return "Could not reach Firebase. Check your connection.";
+    return (error && error.message) || "Sign-in failed.";
+  }
+
+  auth.onAuthStateChanged(function (user) {
+    if (user) showPanel(user); else showGate("");
+  });
 
   gateForm.addEventListener("submit", function (event) {
     event.preventDefault();
     gateMsg.className = "note";
-    gateMsg.textContent = "Checking…";
-    digest(codeInput.value).then(function (buffer) {
-      if (toHex(buffer) === CODE_HASH) {
-        sessionStorage.setItem(UNLOCK_KEY, "1");
-        codeInput.value = "";
-        gateMsg.textContent = "";
-        showPanel();
-      } else {
-        gateMsg.className = "note error";
-        gateMsg.textContent = "That code is not correct.";
-        codeInput.value = "";
-        codeInput.focus();
-      }
+    gateMsg.textContent = "Signing in\u2026";
+
+    auth.signInWithEmailAndPassword(emailInput.value.trim(), passwordInput.value).then(function () {
+      passwordInput.value = "";
+      gateMsg.textContent = "";
     }).catch(function (error) {
       gateMsg.className = "note error";
-      gateMsg.textContent = error.message;
+      gateMsg.textContent = describe(error);
+      passwordInput.value = "";
+      passwordInput.focus();
     });
   });
 
-  document.getElementById("lock").addEventListener("click", lock);
-
-  if (sessionStorage.getItem(UNLOCK_KEY) === "1") showPanel();
-
-  /* ---- announcements ---- */
-
-  var firebaseConfig = {
-    databaseURL: "https://southcliff-3352b-default-rtdb.europe-west1.firebasedatabase.app/"
-  };
-  firebase.initializeApp(firebaseConfig);
-  var db = firebase.database();
+  document.getElementById("lock").addEventListener("click", function () {
+    auth.signOut().then(function () {
+      showGate("Signed out.");
+      emailInput.focus();
+    });
+  });
   var status = document.getElementById("status");
 
   function getTodayDate() {
