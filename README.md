@@ -30,7 +30,8 @@ Canonical address: **https://republicofsouthcliff.org** (`CNAME`).
   registers `sw.js`.
 - `sw.js` — offline shell. Network-first for this origin so a deployment is
   never hidden by the cache; other origins are never cached.
-- `manifest.webmanifest` + the icon set — home-screen install.
+- `manifest.webmanifest` + the icon set — home-screen install. `display` is
+  `standalone`, so a shortcut installed on a phone opens without browser chrome.
 
 ## Where the data comes from
 
@@ -79,6 +80,14 @@ browser, and iOS gives no signal that it happened. What is in place instead:
 
 A phone screenshot taken while the page is in front still succeeds. Nothing on
 the web changes that.
+
+The photographs themselves sit behind the government access code — the same
+code as `admin.html`, compared by SHA-256 so the code is not in the file. Without
+it the portraits show a "Restricted" placeholder and no image is requested. That
+is a barrier for ordinary visitors and search engine crawlers, **not real access
+control**: the JPEGs are still on a public host and the file names can be read
+out of the page source. Genuinely restricting them would need a server that
+checks a session before sending the bytes, which this site does not have.
 
 ## Publishing
 

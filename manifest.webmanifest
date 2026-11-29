@@ -4,7 +4,7 @@
   "description": "The official website of the Republic of Southcliff.",
   "start_url": ".",
   "scope": ".",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0C4491",
   "icons": [
