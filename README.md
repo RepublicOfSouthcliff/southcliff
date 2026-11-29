@@ -81,14 +81,10 @@ browser, and iOS gives no signal that it happened. What is in place instead:
 A phone screenshot taken while the page is in front still succeeds. Nothing on
 the web changes that.
 
-The photographs sit behind their own access code, separate from the admin
-panel's, compared by SHA-256 so the code is not in the file. Sharing the
-portrait code gives away nothing but the photographs. Without
-it the portraits show a "Restricted" placeholder and no image is requested. That
-is a barrier for ordinary visitors and search engine crawlers, **not real access
-control**: the JPEGs are still on a public host and the file names can be read
-out of the page source. Genuinely restricting them would need a server that
-checks a session before sending the bytes, which this site does not have.
+The portraits are public again: the access-code gate was removed as more
+fuss than it was worth. What remains is the saving and copying protection
+described above, which stops a hold-to-save and marks every screenshot, but
+does not stop one.
 
 ## Publishing
 
