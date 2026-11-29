@@ -629,8 +629,9 @@
   "use strict";
 
   /* Only the SHA-256 hash of the access code is stored here, never the code
-     itself. This is the same government code as the admin panel. */
-  var CODE_HASH = "d48848a26d0b778bc3b5e07affa74565dee37fc4abbb78e8c611a4f73fa9721c";
+     itself. This code is separate from the admin panel's, so sharing it with
+     someone to view the portraits cannot be used to post announcements. */
+  var CODE_HASH = "449aaa308baa919f299a4b054a5f2b7aa9ee5549c419306ed6ca7dade5721f60";
   var UNLOCK_KEY = "southcliff-portraits-unlocked";
 
   var gate = document.getElementById("portraitGate");

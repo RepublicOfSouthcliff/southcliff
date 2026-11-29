@@ -81,8 +81,9 @@ browser, and iOS gives no signal that it happened. What is in place instead:
 A phone screenshot taken while the page is in front still succeeds. Nothing on
 the web changes that.
 
-The photographs themselves sit behind the government access code — the same
-code as `admin.html`, compared by SHA-256 so the code is not in the file. Without
+The photographs sit behind their own access code, separate from the admin
+panel's, compared by SHA-256 so the code is not in the file. Sharing the
+portrait code gives away nothing but the photographs. Without
 it the portraits show a "Restricted" placeholder and no image is requested. That
 is a barrier for ordinary visitors and search engine crawlers, **not real access
 control**: the JPEGs are still on a public host and the file names can be read
