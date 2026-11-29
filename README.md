@@ -46,7 +46,10 @@ by the browser:
 - **Albion** — ESPN's public soccer API (fixtures, results, live scores,
   Premier League and Conference League tables).
 - **Trains** — `api.traini.ac`.
-- **Citizenship form** — Formspree endpoint in the form's `action`.
+- **Citizenship form** — Formspree endpoint in the form's `action`. It collects
+  name, country, email and the applicant's reason only: no date of birth, and no
+  photographs or identity documents. The page carries a privacy note saying who
+  holds the data and how to have it deleted.
 
 ## Icons
 
