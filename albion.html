@@ -259,7 +259,24 @@
       gap: 12px;
     }
     .footer-inner p { margin: 0; }
-    .footer-inner iframe { border: 0; display: block; }
+    .sound-btn {
+      min-height: 40px;
+      padding: 6px 14px;
+      border: none;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f3f2f1;
+      color: #0C4491;
+    }
+    body.dark .sound-btn { background: #1a1a1a; color: #7fb2ff; }
+    .sound-btn:hover { background: #EBAF24; color: #0b0c0c; }
+    .sound-btn svg { flex: none; }
     .note { font-size: 13px; color: #555; }
     body.dark .note { color: #aaa; }
   </style>
@@ -351,9 +368,31 @@
 <footer>
   <div class="footer-inner">
     <p>&copy; Republic of Southcliff. All rights reserved.</p>
-    <iframe width="110" height="200" src="https://www.myinstants.com/instant/52-bomboclat-chicken-nugget-75193/embed/" frameborder="0" scrolling="no" title="Soundboard"></iframe>
+    <audio id="nugget-audio" src="https://www.myinstants.com/media/sounds/52-bomboclat-chicken-nugget.mp3" preload="none"></audio>
+    <button type="button" class="sound-btn" id="nugget-btn" aria-label="Play the 52 Bomboclat Chicken Nugget sound">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+      Bomboclat
+    </button>
   </div>
 </footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var button = document.getElementById("nugget-btn");
+  var audio = document.getElementById("nugget-audio");
+  if (!button || !audio) return;
+
+  button.addEventListener("click", function () {
+    try {
+      audio.currentTime = 0;
+    } catch (e) {}
+    var played = audio.play();
+    if (played && played.catch) played.catch(function () {});
+  });
+})();
+</script>
 
 <script>
 (function () {
