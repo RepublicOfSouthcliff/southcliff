@@ -84,15 +84,62 @@
 
     }
 
-    .person img {
+    /* Portraits are drawn as CSS backgrounds rather than <img> elements.
+       A long-press has no image to offer a save menu for, which is the
+       strongest protection a web page can give. */
+    .portrait {
+
+      display: block;
+
+      flex: none;
 
       width: 140px;
 
-      height: auto;
+      aspect-ratio: 3 / 4;
 
       border-radius: 6px;
 
       border: 2px solid #0C4491;
+
+      background-repeat: no-repeat;
+
+      background-position: center top;
+
+      background-size: cover;
+
+      -webkit-touch-callout: none;
+
+      -webkit-user-select: none;
+
+      user-select: none;
+
+    }
+
+    .portrait-pm {
+
+      background-image: url("cj-tribe.jpg");
+
+    }
+
+    .portrait-minister {
+
+      background-image: url("rachael-tribe.jpg");
+
+    }
+
+    html.dark .portrait {
+
+      border-color: #1e5bd7;
+
+    }
+
+    @media (max-width: 520px) {
+
+      .portrait {
+
+        width: 104px;
+
+      }
 
     }
 
@@ -172,7 +219,7 @@
 
 </head>
 
-<body>
+<body class="protected-media">
 
 <header>
 
@@ -215,7 +262,7 @@
 
   <div class="person">
 
-    <img src="cj-tribe.png" alt="CJ Tribe">
+    <span class="portrait portrait-pm" role="img" aria-label="CJ Tribe, Prime Minister of the Republic of Southcliff"></span>
 
     <div>
 
@@ -241,7 +288,7 @@
 
   <div class="person">
 
-    <img src="rachael-tribe.png" alt="Rachael Tribe">
+    <span class="portrait portrait-minister" role="img" aria-label="Rachael Tribe, Minister of State for Brighton and Westcliff Affairs"></span>
 
     <div>
 
@@ -304,6 +351,23 @@
   © Republic of Southcliff. All rights reserved.
 
 </footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* The portraits have no <img> to long-press. This closes the remaining holes:
+     the desktop right-click menu and dragging an element onto the desktop. */
+  function stop(event) {
+    event.preventDefault();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".portrait"), function (node) {
+    node.addEventListener("contextmenu", stop);
+    node.addEventListener("dragstart", stop);
+  });
+})();
+</script>
 
 </body>
 

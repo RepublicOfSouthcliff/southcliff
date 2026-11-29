@@ -44,6 +44,15 @@
     document.body.appendChild(button);
   }
 
+  /* Offline shell. Registered here so every page picks it up without its own
+     snippet; silently skipped where service workers are unavailable or the
+     page is not on https. */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", build);
   } else {
