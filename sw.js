@@ -19,6 +19,7 @@ var SHELL = [
   "anthem.html",
   "albion.html",
   "trains.html",
+  "ultra.html",
   "404.html",
   "site.css",
   "theme.css",

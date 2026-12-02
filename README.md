@@ -18,6 +18,7 @@ Canonical address: **https://republicofsouthcliff.org** (`CNAME`).
 | `anthem.html` | The national anthem |
 | `albion.html` | Brighton & Hove Albion match centre, tables, Conference League |
 | `trains.html` | Live departures for every GB station |
+| `ultra.html` | The national beverage and the Ultra rankings |
 | `admin.html` | Posting panel — `noindex`, not linked from the site |
 | `404.html` | Shown by GitHub Pages for any missing address |
 

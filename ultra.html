@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Southcliff">
+  <meta name="theme-color" content="#0C4491">
+  <meta name="description" content="The national beverage of the Republic of Southcliff: the decree designating Monster Ultra, and the official rankings of the Ultra range.">
+  <link rel="canonical" href="https://republicofsouthcliff.org/ultra.html">
+  <meta property="og:site_name" content="Republic of Southcliff">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="The National Beverage — Republic of Southcliff">
+  <meta property="og:description" content="The decree designating Monster Ultra as the national beverage, and the official rankings of the Ultra range.">
+  <meta property="og:url" content="https://republicofsouthcliff.org/ultra.html">
+  <meta property="og:image" content="https://republicofsouthcliff.org/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The coat of arms of the Republic of Southcliff on the national blue.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The National Beverage — Republic of Southcliff">
+  <meta name="twitter:description" content="The decree designating Monster Ultra as the national beverage, and the official rankings of the Ultra range.">
+  <meta name="twitter:image" content="https://republicofsouthcliff.org/share.png">
+
+  <title>The National Beverage — Republic of Southcliff</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #0b0c0c;
+      line-height: 1.6;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      color: #0C4491;
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      color: #0C4491;
+      margin-top: 34px;
+      border-bottom: 2px solid #EBAF24;
+      padding-bottom: 5px;
+      font-size: 22px;
+    }
+
+    p {
+      margin-bottom: 12px;
+    }
+
+    strong {
+      color: #0C4491;
+    }
+
+    .lead {
+      color: #505a5f;
+      margin-top: 0;
+    }
+
+    .spec {
+      margin: 18px 0;
+      padding: 14px 16px;
+      border-left: 4px solid #EBAF24;
+      background: #f3f2f1;
+      font-weight: bold;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    caption {
+      caption-side: bottom;
+      text-align: left;
+      padding-top: 10px;
+      font-size: 13px;
+      color: #505a5f;
+    }
+
+    th,
+    td {
+      text-align: left;
+      vertical-align: top;
+      padding: 10px 8px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    th {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #505a5f;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    td.rank {
+      width: 2.2em;
+      font-variant-numeric: tabular-nums;
+      color: #505a5f;
+    }
+
+    td.score {
+      width: 4.2em;
+      font-weight: bold;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .can-name {
+      white-space: nowrap;
+    }
+
+    /* A small can: flat body with curved shading down each side. */
+    .chip {
+      display: inline-block;
+      width: 12px;
+      height: 22px;
+      margin-right: 8px;
+      vertical-align: -4px;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 0, 0, 0.3);
+      box-shadow: inset -3px 0 0 rgba(0, 0, 0, 0.16), inset 2px 0 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .tag {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 1px 8px;
+      border-radius: 10px;
+      background: #EBAF24;
+      color: #0b0c0c;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      vertical-align: 2px;
+    }
+
+    .dissent {
+      margin-top: 16px;
+      font-size: 14px;
+      color: #505a5f;
+    }
+
+    footer {
+      margin-top: 60px;
+      padding: 20px;
+      border-top: 1px solid #e0e0e0;
+      text-align: center;
+      font-size: 13px;
+      color: #0C4491;
+    }
+
+    html.dark .lead,
+    html.dark caption,
+    html.dark .dissent {
+      color: #b1b4b6;
+    }
+
+    html.dark .spec {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+
+    html.dark th,
+    html.dark td {
+      border-bottom-color: #333333;
+    }
+
+    html.dark th {
+      color: #b1b4b6;
+    }
+
+    html.dark td.rank {
+      color: #b1b4b6;
+    }
+
+    @media (max-width: 520px) {
+      table {
+        font-size: 14px;
+      }
+
+      th,
+      td {
+        padding: 10px 5px;
+      }
+
+      .chip {
+        display: none;
+      }
+    }
+  </style>
+
+  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="site.css">
+  <script src="theme.js"></script>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    <a href="index.html">
+      <img src="coat-of-arms.png" alt="Coat of Arms">
+    </a>
+  </div>
+  <div class="title-wrap">
+    <div class="title">Republic of Southcliff</div>
+  </div>
+  <div class="flag">
+    <img src="flag.png" alt="Flag of Southcliff">
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="government.html">Government</a>
+  <a href="constitution.html">Constitution</a>
+  <a href="citizenship.html">Citizenship</a>
+  <a href="announcements.html">Announcements</a>
+  <a href="anthem.html">National Anthem</a>
+  <a href="albion.html">Albion</a>
+  <a href="trains.html">Trains</a>
+  <a href="ultra.html" aria-current="page">Ultra</a>
+</nav>
+
+<main>
+
+<h1>The National Beverage</h1>
+
+<p class="lead">A decree of the Founder, and the rankings that follow from it.</p>
+
+<h2>Article I: Designation</h2>
+
+<p><strong>Section 1 (The national beverage):</strong> The national beverage of the Republic of Southcliff is the Monster Ultra range, and its ceremonial can is Monster Ultra, the white can.</p>
+
+<p><strong>Section 2 (Specification):</strong> A standard 500&nbsp;ml can of the range carries no sugar and roughly 150&nbsp;mg of caffeine. The Republic recognises a dozen varieties, listed below.</p>
+
+<p><strong>Section 3 (Grounds):</strong> The designation rests on refreshment, restraint and the fact that it is sold in most shops that are open late.</p>
+
+<div class="spec">500&nbsp;ml &middot; 0&nbsp;g sugar &middot; 150&nbsp;mg caffeine &middot; serve cold</div>
+
+<h2>Article II: The Official Rankings</h2>
+
+<p>Rankings are maintained by the Ministry of Refreshment and scored out of ten, weighting flavour, refreshment and the can itself. The white can is the incumbent.</p>
+
+<table>
+  <caption>Scores are the Republic's own judgements, not measurements.</caption>
+  <thead>
+    <tr>
+      <th scope="col">#</th>
+      <th scope="col">Can</th>
+      <th scope="col">Score</th>
+      <th scope="col">Tasting note</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="rank">1</td>
+      <td class="can-name"><span class="chip" style="background:#E9ECEF"></span>Ultra (White)<span class="tag">Champion</span></td>
+      <td class="score">9.4</td>
+      <td>Light citrus. The can everything else is measured against.</td>
+    </tr>
+    <tr>
+      <td class="rank">2</td>
+      <td class="can-name"><span class="chip" style="background:#6DC24B"></span>Ultra Paradise</td>
+      <td class="score">9.1</td>
+      <td>Kiwi and lime, sharp and green.</td>
+    </tr>
+    <tr>
+      <td class="rank">3</td>
+      <td class="can-name"><span class="chip" style="background:#F5A623"></span>Ultra Fiesta</td>
+      <td class="score">8.8</td>
+      <td>Mango, fresh and tropical.</td>
+    </tr>
+    <tr>
+      <td class="rank">4</td>
+      <td class="can-name"><span class="chip" style="background:#F06292"></span>Ultra Ros&aacute;</td>
+      <td class="score">8.5</td>
+      <td>Pink grapefruit with a floral edge.</td>
+    </tr>
+    <tr>
+      <td class="rank">5</td>
+      <td class="can-name"><span class="chip" style="background:#FFB07C"></span>Ultra Peachy Keen</td>
+      <td class="score">8.2</td>
+      <td>Peach, light and clean.</td>
+    </tr>
+    <tr>
+      <td class="rank">6</td>
+      <td class="can-name"><span class="chip" style="background:#C2185B"></span>Ultra Fantasy Ruby Red</td>
+      <td class="score">8.0</td>
+      <td>Ruby red grapefruit.</td>
+    </tr>
+    <tr>
+      <td class="rank">7</td>
+      <td class="can-name"><span class="chip" style="background:#FF6F61"></span>Ultra Vice Guava</td>
+      <td class="score">7.8</td>
+      <td>Guava and mixed tropical fruit.</td>
+    </tr>
+    <tr>
+      <td class="rank">8</td>
+      <td class="can-name"><span class="chip" style="background:#F45B69"></span>Ultra Strawberry Dreams</td>
+      <td class="score">7.5</td>
+      <td>Strawberry with a creamy finish.</td>
+    </tr>
+    <tr>
+      <td class="rank">9</td>
+      <td class="can-name"><span class="chip" style="background:#F2545B"></span>Ultra Watermelon</td>
+      <td class="score">7.2</td>
+      <td>Green watermelon, sweeter than most.</td>
+    </tr>
+    <tr>
+      <td class="rank">10</td>
+      <td class="can-name"><span class="chip" style="background:#D4AF37"></span>Ultra Gold</td>
+      <td class="score">6.9</td>
+      <td>Pineapple, smooth and bright.</td>
+    </tr>
+    <tr>
+      <td class="rank">11</td>
+      <td class="can-name"><span class="chip" style="background:#7E57C2"></span>Ultra Violet</td>
+      <td class="score">6.6</td>
+      <td>Grape candy, unmistakably purple.</td>
+    </tr>
+    <tr>
+      <td class="rank">12</td>
+      <td class="can-name"><span class="chip" style="background:#22303C"></span>Ultra Black</td>
+      <td class="score">6.2</td>
+      <td>Dark and dry. The blue-black can divides opinion.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Article III: Ceremonial Use</h2>
+
+<p><strong>Section 1 (Can of the Day):</strong> The ceremonial can for any given date is chosen by the calendar and published on the <a href="index.html">front page</a>. The choice carries no legal weight and cannot be appealed.</p>
+
+<p><strong>Section 2 (Dissent):</strong> Citizens may disagree with the rankings. They may not disagree with the calendar.</p>
+
+<h2>Article IV: Limits of Recognition</h2>
+
+<p><strong>Section 1 (No affiliation):</strong> This is an unofficial fan page. The Republic is not affiliated with, sponsored by or endorsed by Monster Energy Company, and all trademarks remain the property of their owners.</p>
+
+<p><strong>Section 2 (No trade):</strong> The Republic does not sell, supply or ship cans. The rankings are published for refreshment and argument only.</p>
+
+<p class="dissent">Scores last reviewed 2 December 2026.</p>
+
+</main>
+
+<footer>
+  &copy; Republic of Southcliff. All rights reserved.
+</footer>
+
+</body>
+</html>
