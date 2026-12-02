@@ -135,6 +135,91 @@
 
     }
 
+
+    /* Can of the Day */
+    .ultra {
+      margin-top: 36px;
+    }
+
+    .ultra h2 {
+      font-size: 22px;
+      margin: 0 0 6px;
+      line-height: 1.3;
+    }
+
+    .ultra-lead {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: #505a5f;
+    }
+
+    html.dark .ultra-lead {
+      color: #b1b4b6;
+    }
+
+    .ultra-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px;
+      border-left: 4px solid #EBAF24;
+      background: #f3f2f1;
+      transition: background 0.3s;
+    }
+
+    html.dark .ultra-card {
+      background: #1a1a1a;
+    }
+
+    /* A small can: flat body with curved shading down each side. */
+    .ultra-can {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 60px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 0, 0, 0.3);
+      box-shadow: inset -7px 0 0 rgba(0, 0, 0, 0.16), inset 6px 0 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .ultra-body {
+      min-width: 0;
+    }
+
+    .ultra-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0C4491;
+      line-height: 1.3;
+    }
+
+    html.dark .ultra-name {
+      color: #7fb2ff;
+    }
+
+    .ultra-note {
+      margin: 4px 0 0;
+    }
+
+    .ultra-meta {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #505a5f;
+    }
+
+    html.dark .ultra-meta {
+      color: #b1b4b6;
+    }
+
+    .ultra-foot {
+      margin: 12px 0 0;
+      font-size: 13px;
+      color: #505a5f;
+    }
+
+    html.dark .ultra-foot {
+      color: #b1b4b6;
+    }
+
   </style>
 
   <link rel="stylesheet" href="theme.css?v=3">
@@ -242,6 +327,33 @@
 
 </div>
 
+
+<section class="ultra" aria-labelledby="ultra-heading">
+
+  <h2 id="ultra-heading">Can of the Day</h2>
+
+  <p class="ultra-lead">One can, chosen by the calendar rather than by taste. The same for every citizen, and it changes at midnight.</p>
+
+  <div class="ultra-card">
+
+    <span class="ultra-can" id="ultraCan" aria-hidden="true"></span>
+
+    <div class="ultra-body">
+
+      <div class="ultra-name" id="ultraName">Can of the Day</div>
+
+      <p class="ultra-note" id="ultraNote"></p>
+
+      <p class="ultra-meta">500&nbsp;ml &middot; 0&nbsp;g sugar &middot; 150&nbsp;mg caffeine</p>
+
+    </div>
+
+  </div>
+
+  <p class="ultra-foot">Tomorrow: <span id="ultraTomorrow"></span>. An unofficial fan page, not affiliated with Monster Energy.</p>
+
+</section>
+
 </main>
 
 <footer>
@@ -249,6 +361,54 @@
   © Republic of Southcliff. All rights reserved.
 
 </footer>
+
+
+<script>
+/* Can of the Day. The pick is derived from the calendar date so every visitor
+   sees the same can and it changes at local midnight. No storage, no network. */
+(function () {
+  "use strict";
+
+  var cans = [
+    { name: "Ultra (White)", note: "Light citrus. The original white can.", colour: "#E9ECEF" },
+    { name: "Ultra Rosá", note: "Pink grapefruit with a floral edge.", colour: "#F06292" },
+    { name: "Ultra Fiesta", note: "Mango, fresh and tropical.", colour: "#F5A623" },
+    { name: "Ultra Paradise", note: "Kiwi and lime, sharp and green.", colour: "#6DC24B" },
+    { name: "Ultra Watermelon", note: "Green watermelon, sweeter than most.", colour: "#F2545B" },
+    { name: "Ultra Peachy Keen", note: "Peach, light and clean.", colour: "#FFB07C" },
+    { name: "Ultra Strawberry Dreams", note: "Strawberry with a creamy finish.", colour: "#F45B69" },
+    { name: "Ultra Fantasy Ruby Red", note: "Ruby red grapefruit.", colour: "#C2185B" },
+    { name: "Ultra Vice Guava", note: "Guava and mixed tropical fruit.", colour: "#FF6F61" },
+    { name: "Ultra Violet", note: "Grape candy, unmistakably purple.", colour: "#7E57C2" },
+    { name: "Ultra Black", note: "Dark and dry, with a blue-black can.", colour: "#22303C" },
+    { name: "Ultra Gold", note: "Pineapple, smooth and bright.", colour: "#D4AF37" }
+  ];
+
+  function dayNumber(date) {
+    return Math.floor(
+      Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
+    );
+  }
+
+  function pick(offset) {
+    var n = cans.length;
+    var i = ((dayNumber(new Date()) + offset) % n + n) % n;
+    return cans[i];
+  }
+
+  var can = document.getElementById("ultraCan");
+  var name = document.getElementById("ultraName");
+  var note = document.getElementById("ultraNote");
+  var tomorrow = document.getElementById("ultraTomorrow");
+  if (!can || !name || !note || !tomorrow) return;
+
+  var today = pick(0);
+  can.style.background = today.colour;
+  name.textContent = today.name;
+  note.textContent = today.note;
+  tomorrow.textContent = pick(1).name;
+})();
+</script>
 
 </body>
 
