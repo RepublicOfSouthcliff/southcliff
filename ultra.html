@@ -126,7 +126,7 @@
 
     /* Product photographs, background already cut out, so they sit on either theme. */
     .can {
-      height: 42px;
+      height: 64px;
       width: auto;
       margin-right: 10px;
       vertical-align: middle;
@@ -185,14 +185,60 @@
       color: #b1b4b6;
     }
 
-    @media (max-width: 520px) {
-      table {
+    /* A 500ml can is tall and narrow, so on a phone the four columns leave the
+       note about 100px wide and every row becomes a tall block. Stack each row
+       instead: rank, can, score, then the note across the full width. */
+    @media (max-width: 560px) {
+      table,
+      tbody {
+        display: block;
         font-size: 14px;
       }
 
-      th,
+      thead {
+        display: none;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: 2.2em 1fr auto;
+        column-gap: 8px;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
       td {
-        padding: 10px 5px;
+        border: 0;
+        padding: 0;
+      }
+
+      td.rank {
+        grid-column: 1;
+      }
+
+      td.can-name {
+        grid-column: 2;
+      }
+
+      td.score {
+        grid-column: 3;
+        width: auto;
+        text-align: right;
+      }
+
+      td.note {
+        grid-column: 1 / -1;
+        padding-top: 4px;
+      }
+
+      caption {
+        display: block;
+        padding-top: 12px;
+      }
+
+      html.dark tr {
+        border-bottom-color: #333333;
       }
     }
   </style>
@@ -265,73 +311,73 @@
       <td class="rank">1</td>
       <td class="can-name"><img class="can" src="img/ultra/white.webp" alt="" width="98" height="240">Ultra (White)<span class="tag">Champion</span></td>
       <td class="score">9.4</td>
-      <td>Light citrus. The can everything else is measured against.</td>
+      <td class="note">Light citrus. The can everything else is measured against.</td>
     </tr>
     <tr>
       <td class="rank">2</td>
       <td class="can-name"><img class="can" src="img/ultra/paradise.webp" alt="" width="93" height="240">Ultra Paradise</td>
       <td class="score">9.1</td>
-      <td>Kiwi and lime, sharp and green.</td>
+      <td class="note">Kiwi and lime, sharp and green.</td>
     </tr>
     <tr>
       <td class="rank">3</td>
       <td class="can-name"><img class="can" src="img/ultra/fiesta.webp" alt="" width="95" height="240">Ultra Fiesta</td>
       <td class="score">8.8</td>
-      <td>Mango, fresh and tropical.</td>
+      <td class="note">Mango, fresh and tropical.</td>
     </tr>
     <tr>
       <td class="rank">4</td>
       <td class="can-name"><img class="can" src="img/ultra/rosa.webp" alt="" width="98" height="240">Ultra Ros&aacute;</td>
       <td class="score">8.5</td>
-      <td>Pink grapefruit with a floral edge.</td>
+      <td class="note">Pink grapefruit with a floral edge.</td>
     </tr>
     <tr>
       <td class="rank">5</td>
       <td class="can-name"><img class="can" src="img/ultra/peachy.webp" alt="" width="94" height="240">Ultra Peachy Keen</td>
       <td class="score">8.2</td>
-      <td>Peach, light and clean.</td>
+      <td class="note">Peach, light and clean.</td>
     </tr>
     <tr>
       <td class="rank">6</td>
       <td class="can-name"><img class="can" src="img/ultra/ruby.webp" alt="" width="93" height="240">Ultra Fantasy Ruby Red</td>
       <td class="score">8.0</td>
-      <td>Ruby red grapefruit.</td>
+      <td class="note">Ruby red grapefruit.</td>
     </tr>
     <tr>
       <td class="rank">7</td>
       <td class="can-name"><img class="can" src="img/ultra/guava.webp" alt="" width="96" height="240">Ultra Vice Guava</td>
       <td class="score">7.8</td>
-      <td>Guava and mixed tropical fruit.</td>
+      <td class="note">Guava and mixed tropical fruit.</td>
     </tr>
     <tr>
       <td class="rank">8</td>
       <td class="can-name"><img class="can" src="img/ultra/strawberry.webp" alt="" width="93" height="240">Ultra Strawberry Dreams</td>
       <td class="score">7.5</td>
-      <td>Strawberry with a creamy finish.</td>
+      <td class="note">Strawberry with a creamy finish.</td>
     </tr>
     <tr>
       <td class="rank">9</td>
       <td class="can-name"><img class="can" src="img/ultra/watermelon.webp" alt="" width="95" height="240">Ultra Watermelon</td>
       <td class="score">7.2</td>
-      <td>Green watermelon, sweeter than most.</td>
+      <td class="note">Green watermelon, sweeter than most.</td>
     </tr>
     <tr>
       <td class="rank">10</td>
       <td class="can-name"><img class="can" src="img/ultra/gold.webp" alt="" width="95" height="240">Ultra Gold</td>
       <td class="score">6.9</td>
-      <td>Pineapple, smooth and bright.</td>
+      <td class="note">Pineapple, smooth and bright.</td>
     </tr>
     <tr>
       <td class="rank">11</td>
       <td class="can-name"><img class="can" src="img/ultra/violet.webp" alt="" width="93" height="240">Ultra Violet</td>
       <td class="score">6.6</td>
-      <td>Grape candy, unmistakably purple.</td>
+      <td class="note">Grape candy, unmistakably purple.</td>
     </tr>
     <tr>
       <td class="rank">12</td>
       <td class="can-name"><img class="can" src="img/ultra/black.webp" alt="" width="95" height="240">Ultra Black</td>
       <td class="score">6.2</td>
-      <td>Dark and dry. The blue-black can divides opinion.</td>
+      <td class="note">Dark and dry. The blue-black can divides opinion.</td>
     </tr>
   </tbody>
 </table>
