@@ -171,14 +171,11 @@
       background: #1a1a1a;
     }
 
-    /* A small can: flat body with curved shading down each side. */
     .ultra-can {
       flex: 0 0 auto;
-      width: 36px;
-      height: 60px;
-      border-radius: 7px;
-      border: 1px solid rgba(0, 0, 0, 0.3);
-      box-shadow: inset -7px 0 0 rgba(0, 0, 0, 0.16), inset 6px 0 0 rgba(255, 255, 255, 0.3);
+      height: 84px;
+      width: auto;
+      display: block;
     }
 
     .ultra-body {
@@ -345,7 +342,7 @@
 
   <div class="ultra-card">
 
-    <span class="ultra-can" id="ultraCan" aria-hidden="true"></span>
+    <img class="ultra-can" id="ultraCan" alt="" width="98" height="240">
 
     <div class="ultra-body">
 
@@ -379,18 +376,18 @@
   "use strict";
 
   var cans = [
-    { name: "Ultra (White)", note: "Light citrus. The original white can.", colour: "#E9ECEF" },
-    { name: "Ultra Rosá", note: "Pink grapefruit with a floral edge.", colour: "#F06292" },
-    { name: "Ultra Fiesta", note: "Mango, fresh and tropical.", colour: "#F5A623" },
-    { name: "Ultra Paradise", note: "Kiwi and lime, sharp and green.", colour: "#6DC24B" },
-    { name: "Ultra Watermelon", note: "Green watermelon, sweeter than most.", colour: "#F2545B" },
-    { name: "Ultra Peachy Keen", note: "Peach, light and clean.", colour: "#FFB07C" },
-    { name: "Ultra Strawberry Dreams", note: "Strawberry with a creamy finish.", colour: "#F45B69" },
-    { name: "Ultra Fantasy Ruby Red", note: "Ruby red grapefruit.", colour: "#C2185B" },
-    { name: "Ultra Vice Guava", note: "Guava and mixed tropical fruit.", colour: "#FF6F61" },
-    { name: "Ultra Violet", note: "Grape candy, unmistakably purple.", colour: "#7E57C2" },
-    { name: "Ultra Black", note: "Dark and dry, with a blue-black can.", colour: "#22303C" },
-    { name: "Ultra Gold", note: "Pineapple, smooth and bright.", colour: "#D4AF37" }
+    { name: "Ultra (White)", note: "Light citrus. The original white can.", img: "img/ultra/white.webp" },
+    { name: "Ultra Rosá", note: "Pink grapefruit with a floral edge.", img: "img/ultra/rosa.webp" },
+    { name: "Ultra Fiesta", note: "Mango, fresh and tropical.", img: "img/ultra/fiesta.webp" },
+    { name: "Ultra Paradise", note: "Kiwi and lime, sharp and green.", img: "img/ultra/paradise.webp" },
+    { name: "Ultra Watermelon", note: "Green watermelon, sweeter than most.", img: "img/ultra/watermelon.webp" },
+    { name: "Ultra Peachy Keen", note: "Peach, light and clean.", img: "img/ultra/peachy.webp" },
+    { name: "Ultra Strawberry Dreams", note: "Strawberry with a creamy finish.", img: "img/ultra/strawberry.webp" },
+    { name: "Ultra Fantasy Ruby Red", note: "Ruby red grapefruit.", img: "img/ultra/ruby.webp" },
+    { name: "Ultra Vice Guava", note: "Guava and mixed tropical fruit.", img: "img/ultra/guava.webp" },
+    { name: "Ultra Violet", note: "Grape candy, unmistakably purple.", img: "img/ultra/violet.webp" },
+    { name: "Ultra Black", note: "Dark and dry, with a blue-black can.", img: "img/ultra/black.webp" },
+    { name: "Ultra Gold", note: "Pineapple, smooth and bright.", img: "img/ultra/gold.webp" }
   ];
 
   function dayNumber(date) {
@@ -412,7 +409,8 @@
   if (!can || !name || !note || !tomorrow) return;
 
   var today = pick(0);
-  can.style.background = today.colour;
+  can.src = today.img;
+  can.alt = today.name + " can";
   name.textContent = today.name;
   note.textContent = today.note;
   tomorrow.textContent = pick(1).name;

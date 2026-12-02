@@ -31,6 +31,8 @@ Canonical address: **https://republicofsouthcliff.org** (`CNAME`).
   registers `sw.js`.
 - `sw.js` — offline shell. Network-first for this origin so a deployment is
   never hidden by the cache; other origins are never cached.
+- `img/ultra/*.webp` — can photographs used by the Ultra pages, cropped
+  and converted to WebP.
 - `manifest.webmanifest` + the icon set — home-screen install. `display` is
   `standalone`, so a shortcut installed on a phone opens without browser chrome.
 
