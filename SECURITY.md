@@ -38,9 +38,18 @@ The maintenance switch has its own node: simulate a write at
 unauthenticated or another UID → **Denied**; a string such as `"yes"` →
 **Denied** (the rule accepts only a boolean).
 
-Until you paste the rules, the deployed rules stay as they were (any signed-in
-user may write). The repository copy is stricter, so publishing it can only
-reduce access.
+The live rules also accept a second identity clause,
+`auth.token.email === '<your address>'`, next to the UID. That is deliberate:
+the UID is 28 characters of random text, and one mistyped `1` for an `l` denies
+every write while reads keep working, which looks exactly like a rules bug.
+Either clause is enough on its own; both together is belt and braces. This
+repository keeps the UID form, and no addresses at all, so the file carries no
+personal data and stays a template rather than a copy of production.
+
+The published rules and this file now describe the same shape; the console copy
+differs only in that its placeholders are filled in. Keep in mind that the rules
+running are whatever was last published - editing the file here changes nothing
+until you paste and publish.
 
 ## 2. Turn on App Check for Realtime Database
 
@@ -93,8 +102,11 @@ with a bare command-line request any more.
 
 - **Authentication → Sign-in method → Email/Password**: enabled;
   sign-up is off (**Authentication → Settings → User actions**, untick
-  *Enable create (sign-up)*). With sign-up on, the UID rule would be the only
-  thing left standing.
+  *Enable create (sign-up)*). With the identity rule in place, a stranger who
+  somehow created an account still cannot write - but leave sign-up off.
+- **Every account in Authentication → Users can sign in; only the ones named in
+  the rules can write.** Keep that list short, and give each account a strong,
+  unique password. Two are in use today, both owned by the site's operator.
 - **Authentication → Settings → Authorised domains**: only the domains above;
   remove anything you do not recognise.
 - A strong, unique password on the admin account, and 2FA on the Google account
