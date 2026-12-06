@@ -312,7 +312,10 @@
     apiKey: "AIzaSyDIHAKc3NGLUeusZ53c3noPM9mpnqUnCvk",
     authDomain: "southcliff-3352b.firebaseapp.com",
     databaseURL: "https://southcliff-3352b-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "southcliff-3352b"
+    projectId: "southcliff-3352b",
+    /* App Check needs this to know which app is asking; without it the token
+       exchange goes to projects/…/apps/undefined and is refused. */
+    appId: "1:305998765852:web:7cee42cdb851aca39564d9"
   };
 
   firebase.initializeApp(firebaseConfig);
