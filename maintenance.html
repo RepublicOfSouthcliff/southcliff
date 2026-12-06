@@ -65,6 +65,35 @@
       outline: 3px solid #EBAF24;
       outline-offset: 2px;
     }
+    .credit {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid #e0e0e0;
+      font-size: 13px;
+      color: #666;
+    }
+    .credit p {
+      margin: 0;
+    }
+    .credit a {
+      color: #0C4491;
+    }
+    .credit a:hover {
+      color: #b07f12;
+    }
+    .credit-mark {
+      flex: 0 0 auto;
+    }
+    html.dark .credit {
+      border-top-color: #333;
+      color: #aaaaaa;
+    }
+    html.dark .credit a {
+      color: #7fb2ff;
+    }
     html.dark h1 {
       color: #7fb2ff;
     }
@@ -103,6 +132,23 @@
   <p class="muted">Nothing is wrong with your connection. This notice appears while the site is deliberately closed, and it disappears as soon as the government switches the site back on.</p>
 
   <button type="button" id="retry">Try again</button>
+
+  <div class="credit">
+    <svg class="credit-mark" viewBox="0 0 64 64" width="40" height="40" aria-hidden="true" focusable="false">
+      <rect x="10" y="15" width="44" height="6" rx="3" fill="#94a3b8"/>
+      <rect x="6" y="8" width="9" height="20" rx="3" fill="#EBAF24"/>
+      <rect x="49" y="8" width="9" height="20" rx="3" fill="#EBAF24"/>
+      <path d="M22 40 L20 22" stroke="#23a55a" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M42 40 L44 22" stroke="#23a55a" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <rect x="19" y="31" width="26" height="20" rx="10" fill="#2fbf71"/>
+      <circle cx="27" cy="39" r="2.4" fill="#0b0c0c"/>
+      <circle cx="37" cy="39" r="2.4" fill="#0b0c0c"/>
+      <path d="M29 45 q3 2.6 6 0" stroke="#0b0c0c" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      <rect x="24" y="50" width="5" height="6" rx="2.5" fill="#23a55a"/>
+      <rect x="35" y="50" width="5" height="6" rx="2.5" fill="#23a55a"/>
+    </svg>
+    <p>Built and looked after with <a href="https://freebuff.com">Freebuff</a>.</p>
+  </div>
 
 </main>
 
