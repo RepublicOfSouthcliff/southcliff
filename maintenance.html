@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Southcliff">
+  <meta name="theme-color" content="#0C4491">
+
+  <meta name="robots" content="noindex, nofollow">
+  <title>503 - Site maintenance - Republic of Southcliff</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #0b0c0c;
+      line-height: 1.6;
+    }
+    main {
+      max-width: 640px;
+      margin: 64px auto;
+      padding: 0 20px;
+    }
+    .code {
+      margin: 0;
+      font-size: 56px;
+      font-weight: bold;
+      line-height: 1;
+      color: #EBAF24;
+    }
+    h1 {
+      margin: 12px 0 16px;
+      font-size: 28px;
+      color: #0C4491;
+    }
+    p {
+      margin: 0 0 16px;
+    }
+    .muted {
+      color: #666;
+      font-size: 14px;
+    }
+    button {
+      min-height: 44px;
+      margin-top: 8px;
+      padding: 10px 20px;
+      background: #0C4491;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #EBAF24;
+      color: #0b0c0c;
+    }
+    :focus-visible {
+      outline: 3px solid #EBAF24;
+      outline-offset: 2px;
+    }
+    html.dark h1 {
+      color: #7fb2ff;
+    }
+    html.dark .muted {
+      color: #aaaaaa;
+    }
+    html.dark .code {
+      color: #EBAF24;
+    }
+  </style>
+
+  <link rel="stylesheet" href="theme.css?v=3">
+  <link rel="stylesheet" href="site.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <a href="index.html">
+      <img src="coat-of-arms.png" alt="Coat of Arms">
+    </a>
+  </div>
+  <div class="title">Republic of Southcliff</div>
+  <div class="flag">
+    <img src="flag.png" alt="Flag of Southcliff">
+  </div>
+</header>
+
+<main>
+
+  <p class="code">503</p>
+  <h1>Closed for maintenance</h1>
+
+  <p>The Republic of Southcliff's website is being worked on and will be back shortly.</p>
+  <p class="muted">Nothing is wrong with your connection. This notice appears while the site is deliberately closed, and it disappears as soon as the government switches the site back on.</p>
+
+  <button type="button" id="retry">Try again</button>
+
+</main>
+
+<script>
+  document.getElementById("retry").addEventListener("click", function () {
+    window.location.reload();
+  });
+</script>
+
+</body>
+</html>

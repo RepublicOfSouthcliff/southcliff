@@ -19,7 +19,8 @@ Canonical address: **https://republicofsouthcliff.org** (`CNAME`).
 | `albion.html` | Brighton & Hove Albion match centre, tables, Conference League |
 | `trains.html` | Live departures for every GB station |
 | `ultra.html` | The national beverage and the Ultra rankings |
-| `admin.html` | Posting panel — `noindex`, not linked from the site |
+| `admin.html` | Posting panel and maintenance switch — `noindex`, not linked from the site |
+| `maintenance.html` | Shown while the maintenance switch is on — `noindex`, not in the nav |
 | `404.html` | Shown by GitHub Pages for any missing address |
 
 ## Shared files
@@ -47,6 +48,12 @@ by the browser:
   Authentication (email and password). Anyone may read; only a signed-in account
   may write, and that is enforced by the rules in `database.rules.json`, not by
   the page.
+- **Maintenance switch** — `/settings/maintenance` (a boolean) in the same
+  database. `admin.html` flips it; `theme.js` reads it before any page is shown
+  and sends visitors to `maintenance.html` while it is true. The read fails
+  open, so if Firebase is unreachable the site works normally. GitHub Pages
+  cannot return a real 503, so `maintenance.html` explains the closure in a
+  page served with 200.
 - **Albion** — ESPN's public soccer API (fixtures, results, live scores,
   Premier League and Conference League tables).
 - **Trains** — `api.traini.ac`.

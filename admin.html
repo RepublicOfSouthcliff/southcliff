@@ -170,6 +170,42 @@
       color: #ffffff;
     }
 
+    .switch-card {
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border: 1px solid #EBAF24;
+      border-radius: 4px;
+    }
+
+    .switch-card label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 0;
+      color: #0b0c0c;
+      font-weight: bold;
+    }
+
+    .switch-card input[type="checkbox"] {
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: #0C4491;
+    }
+
+    .switch-card .note {
+      margin-bottom: 0;
+    }
+
+    html.dark .switch-card label {
+      color: #ffffff;
+    }
+
+    html.dark .switch-card input[type="checkbox"] {
+      accent-color: #1e5bd7;
+    }
+
     :focus-visible {
       outline: 3px solid #EBAF24;
       outline-offset: 2px;
@@ -210,6 +246,16 @@
         <button type="button" id="copyUid" class="secondary">Copy UID</button>
       </div>
       <p class="uid-copied" id="copyMsg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="switch-card">
+      <label for="maintenanceToggle">
+        <input type="checkbox" id="maintenanceToggle" disabled>
+        <span>Maintenance mode</span>
+      </label>
+      <p class="note">While this is on, every page except this panel and the maintenance page sends visitors to the maintenance page.</p>
+      <p class="note" id="maintenanceMsg" role="status" aria-live="polite"></p>
+      <p class="note">If this panel ever stops loading with the switch on, set <code>settings/maintenance</code> to <code>false</code> in the Firebase console.</p>
     </div>
 
     <label for="title">Announcement Title</label>
@@ -258,6 +304,10 @@
   var whoami = document.getElementById("whoami");
   var uidValue = document.getElementById("uidValue");
   var copyMsg = document.getElementById("copyMsg");
+  var maintenanceToggle = document.getElementById("maintenanceToggle");
+  var maintenanceMsg = document.getElementById("maintenanceMsg");
+  var maintenanceRef = db.ref("settings/maintenance");
+  var maintenanceBusy = false;
 
   function showPanel(user) {
     gate.hidden = true;
@@ -311,6 +361,43 @@
       gateMsg.textContent = describe(error);
       passwordInput.value = "";
       passwordInput.focus();
+    });
+  });
+
+  /* The switch reads the stored value rather than trusting the checkbox, so a
+     tab left open shows the real state when it comes back. */
+  maintenanceRef.on("value", function (snapshot) {
+    if (maintenanceBusy) return;
+    maintenanceToggle.checked = snapshot.val() === true;
+    maintenanceToggle.disabled = false;
+  }, function (error) {
+    maintenanceToggle.disabled = true;
+    maintenanceMsg.className = "note error";
+    maintenanceMsg.textContent = error && error.code === "PERMISSION_DENIED"
+      ? "The database rules do not allow reading settings/maintenance yet. Publish database.rules.json."
+      : "Cannot read the switch: " + ((error && error.message) || "unknown error");
+  });
+
+  maintenanceToggle.addEventListener("change", function () {
+    var wanted = maintenanceToggle.checked;
+    maintenanceBusy = true;
+    maintenanceToggle.disabled = true;
+    maintenanceMsg.className = "note";
+    maintenanceMsg.textContent = wanted ? "Closing the site…" : "Opening the site…";
+
+    maintenanceRef.set(wanted).then(function () {
+      maintenanceMsg.className = "note success";
+      maintenanceMsg.textContent = wanted
+        ? "Maintenance mode is on. Visitors are being sent to the maintenance page."
+        : "Maintenance mode is off. The site is open again.";
+    }).catch(function (error) {
+      maintenanceToggle.checked = !wanted;
+      maintenanceMsg.className = "note error";
+      maintenanceMsg.textContent = "Not changed: " + error.message +
+        ". The database rules have to let your account write settings/maintenance.";
+    }).then(function () {
+      maintenanceBusy = false;
+      maintenanceToggle.disabled = false;
     });
   });
 

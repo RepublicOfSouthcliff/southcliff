@@ -32,6 +32,7 @@ var SHELL = [
   "img/ultra/watermelon.webp",
   "img/ultra/white.webp",
   "ultra.html",
+  "maintenance.html",
   "404.html",
   "site.css",
   "theme.css",
