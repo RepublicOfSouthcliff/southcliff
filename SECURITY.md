@@ -58,19 +58,21 @@ checkbox - and it is verified by Google rather than by the page, which is the
 only kind that means anything on a static site. A visible checkbox would not:
 anyone can post straight to Firebase's sign-in endpoint and never load the form.
 
-1. Google reCAPTCHA admin console — <https://www.google.com/recaptcha/admin/create>:
-   create a **reCAPTCHA v3** key (score-based, invisible). Add the domains
-   `republicofsouthcliff.org`, `republic-of-southcliff-746s0k.freebuff.site`,
-   `republic-of-southcliff-746s0k-preview.freebuff.site` and `localhost`.
-   Google now recommends **reCAPTCHA Enterprise** for new integrations; either
-   works with App Check, and v3 is the simpler of the two.
-2. Firebase console → **Security → App Check → Apps**: register the web app with
-   the **reCAPTCHA v3** provider and paste the **secret key**. (The *site* key is
-   the public one and goes in page code, next step.)
-3. Put the site key in `admin.html`: `var RECAPTCHA_SITE_KEY = "";` near the top
-   of its script block. Until it is filled in, nothing is sent and the
-   attribution line under the form stays hidden, so an empty key cannot break
-   sign-in.
+Classic reCAPTCHA v3 is deprecated, and its App Check panel refuses to accept a
+key on a phone, so this uses the Enterprise (Fraud Defense) provider instead. It
+has no secret key at all: Google verifies the key against the project.
+
+1. Google Cloud console → **Security → Fraud Defense**
+   (<https://console.cloud.google.com/security/recaptcha?project=southcliff-3352b>).
+   Create a **Web**, score-based key with the domains
+   `republicofsouthcliff.org` and `republic-of-southcliff-746s0k.freebuff.site`,
+   and leave **"Use checkbox challenge" unselected**.
+2. Firebase console → **Security → App Check → Apps → Register**, pick
+   **Fraud Defense (formerly reCAPTCHA Enterprise)**, paste that key, save.
+3. Put the same key in `admin.html` as `RECAPTCHA_SITE_KEY`. The activation
+   call uses `new firebase.appCheck.ReCaptchaEnterpriseProvider(key)`. While the
+   key is empty nothing is sent and the attribution line under the form stays
+   hidden, so an empty key cannot break sign-in.
 4. Check **Security → App Check → APIs → Authentication** shows verified
    requests, then **Enforce** there.
 
