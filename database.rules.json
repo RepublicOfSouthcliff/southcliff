@@ -6,7 +6,7 @@
       ".read": true,
       ".write": "auth != null && auth.uid === '<FIREBASE_UID>'",
       "$post": {
-        ".validate": "newData.val() == null || (newData.hasChildren(['title', 'body', 'date']) && newData.numChildren() === 3 && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 120 && newData.child('body').isString() && newData.child('body').val().length > 0 && newData.child('body').val().length <= 2000 && newData.child('date').isString() && newData.child('date').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/))"
+        ".validate": "newData.val() == null || (newData.hasChildren(['title', 'body', 'date']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 120 && newData.child('body').isString() && newData.child('body').val().length > 0 && newData.child('body').val().length <= 2000 && newData.child('date').isString() && newData.child('date').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/))"
       }
     },
     "settings": {
