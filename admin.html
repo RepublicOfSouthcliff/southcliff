@@ -95,6 +95,25 @@
       color: #666;
     }
 
+    .recaptcha-note {
+      margin-top: 18px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #666;
+    }
+
+    .recaptcha-note a {
+      color: #0C4491;
+    }
+
+    html.dark .recaptcha-note {
+      color: #aaaaaa;
+    }
+
+    html.dark .recaptcha-note a {
+      color: #7fb2ff;
+    }
+
     .card {
       border-left: 4px solid #EBAF24;
       background: #f3f2f1;
@@ -234,6 +253,11 @@
       <button type="submit">Sign in</button>
     </form>
     <p class="note" id="gateMsg" role="status" aria-live="polite"></p>
+    <p class="recaptcha-note" id="recaptchaNote" hidden>
+      This page is protected by reCAPTCHA and the Google
+      <a href="https://policies.google.com/privacy">Privacy Policy</a> and
+      <a href="https://policies.google.com/terms">Terms of Service</a> apply.
+    </p>
   </section>
 
   <section id="panel" hidden>
@@ -277,6 +301,7 @@
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check-compat.js"></script>
 <script>
 (function () {
   "use strict";
@@ -291,6 +316,24 @@
   };
 
   firebase.initializeApp(firebaseConfig);
+
+  /* reCAPTCHA. Paste the site key from the Firebase App Check registration here
+     (Build > App Check > Apps > your web app). While it is empty nothing is
+     sent and sign-in works exactly as before, which is why the attribution line
+     below the form stays hidden until a key is present. App Check tokens are
+     verified by Google, not by this page, so this cannot be faked in the DOM. */
+  var RECAPTCHA_SITE_KEY = "";
+  var appCheckStarted = false;
+  var appCheckError = "";
+
+  if (RECAPTCHA_SITE_KEY && firebase.appCheck) {
+    try {
+      firebase.appCheck().activate(RECAPTCHA_SITE_KEY, true);
+      appCheckStarted = true;
+    } catch (error) {
+      appCheckError = (error && error.message) || "unknown error";
+    }
+  }
 
   var auth = firebase.auth();
   var db = firebase.database();
@@ -308,6 +351,13 @@
   var maintenanceMsg = document.getElementById("maintenanceMsg");
   var maintenanceRef = db.ref("settings/maintenance");
   var maintenanceBusy = false;
+
+  if (appCheckStarted) {
+    document.getElementById("recaptchaNote").hidden = false;
+  } else if (appCheckError) {
+    gateMsg.className = "note error";
+    gateMsg.textContent = "reCAPTCHA could not start: " + appCheckError;
+  }
 
   function showPanel(user) {
     gate.hidden = true;

@@ -51,26 +51,37 @@ differs only in that its placeholders are filled in. Keep in mind that the rules
 running are whatever was last published - editing the file here changes nothing
 until you paste and publish.
 
-## 2. Turn on App Check for Realtime Database
+## 2. Turn on the captcha (App Check for Authentication)
 
-App Check makes the browser prove it is a real page on this site, not a script
-holding a copied ID token.
+App Check is the captcha on the sign-in form. It is invisible - no puzzle, no
+checkbox - and it is verified by Google rather than by the page, which is the
+only kind that means anything on a static site. A visible checkbox would not:
+anyone can post straight to Firebase's sign-in endpoint and never load the form.
 
 1. Google reCAPTCHA admin console — <https://www.google.com/recaptcha/admin/create>:
-   create a **reCAPTCHA v3** key. Add the domains
-   `republicofsouthcliff.org`, `republic-of-southcliff-746s0k.freebuff.site` and
-   `localhost`. Copy the **site key** and the **secret key**.
-2. Firebase console → **Build → App Check → Apps → Add app**, choose the web app,
-   provider **reCAPTCHA v3**, paste the secret key. (The site key goes in page
-   code, not in this console step.)
-3. **Build → App Check → APIs → Realtime Database → Enforce**.
+   create a **reCAPTCHA v3** key (score-based, invisible). Add the domains
+   `republicofsouthcliff.org`, `republic-of-southcliff-746s0k.freebuff.site`,
+   `republic-of-southcliff-746s0k-preview.freebuff.site` and `localhost`.
+   Google now recommends **reCAPTCHA Enterprise** for new integrations; either
+   works with App Check, and v3 is the simpler of the two.
+2. Firebase console → **Security → App Check → Apps**: register the web app with
+   the **reCAPTCHA v3** provider and paste the **secret key**. (The *site* key is
+   the public one and goes in page code, next step.)
+3. Put the site key in `admin.html`: `var RECAPTCHA_SITE_KEY = "";` near the top
+   of its script block. Until it is filled in, nothing is sent and the
+   attribution line under the form stays hidden, so an empty key cannot break
+   sign-in.
+4. Check **Security → App Check → APIs → Authentication** shows verified
+   requests, then **Enforce** there.
 
-Do not enforce before step 2 is registered, and note that enforcement will
-**break announcements on the live site** until `announcements.html` and
-`admin.html` send an App Check token. That is a small, separate change to both
-pages (a `<script>` tag plus `firebase.appCheck().activate(...)` with your
-public site key) — ask for it once you have the site key, and enforce after it
-is deployed.
+**Enforce Authentication only.** Do not enforce Realtime Database: the public
+announcements page reads it anonymously, so enforcement there would blank the
+announcements for every visitor. Authentication enforcement touches sign-in
+only, and it can take up to 15 minutes to take effect.
+
+If enforcement is ever turned on before the key is in the page, sign-in fails
+for everyone including you. The way back is the Firebase console: turn
+enforcement off again, or sign in there directly.
 
 ## 3. Restrict the public web API key
 
