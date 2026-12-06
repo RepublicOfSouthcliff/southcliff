@@ -33,6 +33,11 @@ on the same Rules tab), location `/announcements/test`, type **write**.
 The first three are the ones that matter. If the second one is allowed, the
 placeholder was not replaced.
 
+The maintenance switch has its own node: simulate a write at
+`/settings/maintenance` with the value `true`. Your UID → **Allowed**;
+unauthenticated or another UID → **Denied**; a string such as `"yes"` →
+**Denied** (the rule accepts only a boolean).
+
 Until you paste the rules, the deployed rules stay as they were (any signed-in
 user may write). The repository copy is stricter, so publishing it can only
 reduce access.
