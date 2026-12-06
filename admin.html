@@ -111,6 +111,65 @@
       font-weight: bold;
     }
 
+    .uid-card {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-left: 4px solid #EBAF24;
+      background: #f3f2f1;
+    }
+
+    .uid-label {
+      display: block;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .uid-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .uid-value {
+      flex: 1 1 240px;
+      min-width: 0;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 14px;
+      word-break: break-all;
+    }
+
+    .uid-row button {
+      margin-top: 0;
+    }
+
+    .uid-copied {
+      margin: 8px 0 0;
+      min-height: 1.2em;
+      font-size: 13px;
+      color: #0C4491;
+    }
+
+    html.dark .uid-card {
+      background: #1a1a1a;
+    }
+
+    html.dark .uid-label,
+    html.dark .uid-copied {
+      color: #aaaaaa;
+    }
+
+    html.dark .uid-value {
+      background: #0b0c0c;
+      border-color: #555;
+      color: #ffffff;
+    }
+
     :focus-visible {
       outline: 3px solid #EBAF24;
       outline-offset: 2px;
@@ -143,6 +202,15 @@
 
   <section id="panel" hidden>
     <p class="note" id="whoami" role="status" aria-live="polite"></p>
+
+    <div class="uid-card">
+      <span class="uid-label">Your account UID — this is what replaces <code>&lt;FIREBASE_UID&gt;</code> in <code>database.rules.json</code>.</span>
+      <div class="uid-row">
+        <code class="uid-value" id="uidValue"></code>
+        <button type="button" id="copyUid" class="secondary">Copy UID</button>
+      </div>
+      <p class="uid-copied" id="copyMsg" role="status" aria-live="polite"></p>
+    </div>
 
     <label for="title">Announcement Title</label>
     <input type="text" id="title" maxlength="120">
@@ -188,11 +256,14 @@
   var emailInput = document.getElementById("email");
   var passwordInput = document.getElementById("password");
   var whoami = document.getElementById("whoami");
+  var uidValue = document.getElementById("uidValue");
+  var copyMsg = document.getElementById("copyMsg");
 
   function showPanel(user) {
     gate.hidden = true;
     panel.hidden = false;
     whoami.textContent = "Signed in as " + user.email + ".";
+    uidValue.textContent = user.uid;
     document.getElementById("title").focus();
   }
 
@@ -201,6 +272,8 @@
     gate.hidden = false;
     gateMsg.className = "note";
     gateMsg.textContent = message || "";
+    uidValue.textContent = "";
+    copyMsg.textContent = "";
   }
 
   function describe(error) {
@@ -239,6 +312,33 @@
       passwordInput.value = "";
       passwordInput.focus();
     });
+  });
+
+  document.getElementById("copyUid").addEventListener("click", function () {
+    var text = uidValue.textContent;
+    if (!text) return;
+
+    function report(copied) {
+      copyMsg.textContent = copied ? "Copied." : "Select the UID above and copy it.";
+      if (!copied) {
+        var range = document.createRange();
+        range.selectNodeContents(uidValue);
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      window.setTimeout(function () { copyMsg.textContent = ""; }, 3000);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        report(true);
+      }, function () {
+        report(false);
+      });
+    } else {
+      report(false);
+    }
   });
 
   document.getElementById("lock").addEventListener("click", function () {
