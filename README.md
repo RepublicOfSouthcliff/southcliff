@@ -99,8 +99,9 @@ Posting requires signing in at `admin.html` with a Firebase Authentication
 account. Three things in the Firebase console make that real, and all three are
 required:
 
-1. **Rules** — paste `database.rules.json` into Realtime Database → Rules. Public
-   reads stay open; writes require a signed-in user.
+1. **Rules** — paste `database.rules.json` into Realtime Database → Rules, with
+   `<FIREBASE_UID>` replaced by your account's UID. Public reads stay open;
+   writes come from that one account only. `SECURITY.md` has the exact steps.
 2. **Email/Password sign-in** — enable it under Authentication → Sign-in method.
 3. **Disable sign-up** — Authentication → Settings → User actions → uncheck
    "Enable create (sign-up)". Without this, `auth != null` means nothing:
